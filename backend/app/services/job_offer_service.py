@@ -15,6 +15,7 @@ class JobOfferService:
     def create_job_offer(self, user_id: uuid.UUID, payload: JobOfferCreate) -> JobOffer:
         job_offer = JobOffer(
             title=payload.title,
+            company=payload.company,
             description=payload.description,
             user_id=user_id
         )

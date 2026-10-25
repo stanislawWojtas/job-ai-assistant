@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 import uuid
 from datetime import datetime
 
@@ -22,6 +22,33 @@ class JobOfferBase(BaseModel):
 
 class JobOfferCreate(JobOfferBase):
     pass
+
+class JobOfferUpdate(BaseModel):
+    """
+    Partial update - only the fields sent by the client are changed.
+    Sending company: null clears the company.
+    """
+    title: str | None = Field(None, min_length=3, max_length=100)
+    company: str | None = Field(None, max_length=100)
+    description: str | None = Field(None, min_length=20)
+
+    @field_validator("title", "description")
+    @classmethod
+    def reject_explicit_null(cls, value: str | None) -> str:
+        # Runs only for fields present in the request; the columns are NOT NULL
+        if value is None:
+            raise ValueError("Field cannot be null")
+        return value
+
+class JobOfferSummary(BaseModel):
+    """
+    Lightweight list item without the full offer description
+    """
+    id: uuid.UUID
+    title: str
+    company: str | None
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
 
 class JobOfferResponse(JobOfferBase):
     id: uuid.UUID

@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
+from app.repositories.cv_repository import CVRepository
 from app.repositories.job_offer_repository import JobOfferRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.cv_service import CVService
 from app.services.job_offer_service import JobOfferService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -29,8 +31,13 @@ def get_job_offer_repository(db: SessionDep) -> JobOfferRepository:
     return JobOfferRepository(db)
 
 
+def get_cv_repository(db: SessionDep) -> CVRepository:
+    return CVRepository(db)
+
+
 UserRepositoryDep = Annotated[UserRepository, Depends(get_user_repository)]
 JobOfferRepositoryDep = Annotated[JobOfferRepository, Depends(get_job_offer_repository)]
+CVRepositoryDep = Annotated[CVRepository, Depends(get_cv_repository)]
 
 
 # ---------- Services ----------
@@ -43,8 +50,13 @@ def get_job_offer_service(db: SessionDep, job_offers: JobOfferRepositoryDep) -> 
     return JobOfferService(db, job_offers)
 
 
+def get_cv_service(db: SessionDep, cvs: CVRepositoryDep) -> CVService:
+    return CVService(db, cvs)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 JobOfferServiceDep = Annotated[JobOfferService, Depends(get_job_offer_service)]
+CVServiceDep = Annotated[CVService, Depends(get_cv_service)]
 
 
 # ---------- Auth ----------

@@ -46,18 +46,30 @@ def make_email() -> Callable[[], str]:
     return lambda: f"{TEST_EMAIL_PREFIX}{uuid.uuid4().hex[:12]}@example.com"
 
 
-@pytest.fixture
-def registered_user(client: TestClient, make_email: Callable[[], str]) -> dict:
-    email = make_email()
+def register_user(client: TestClient, email: str) -> dict:
     response = client.post("/auth/register", json={"email": email, "password": TEST_PASSWORD})
     assert response.status_code == 201
     return {"email": email, "password": TEST_PASSWORD, "id": response.json()["id"]}
 
 
+def login_headers(client: TestClient, user: dict) -> dict:
+    response = client.post("/auth/login", data={"username": user["email"], "password": user["password"]})
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def registered_user(client: TestClient, make_email: Callable[[], str]) -> dict:
+    return register_user(client, make_email())
+
+
 @pytest.fixture
 def auth_headers(client: TestClient, registered_user: dict) -> dict:
-    response = client.post(
-        "/auth/login",
-        data={"username": registered_user["email"], "password": registered_user["password"]},
-    )
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    return login_headers(client, registered_user)
+
+
+@pytest.fixture
+def other_auth_headers(client: TestClient, make_email: Callable[[], str]) -> dict:
+    """
+    Second, independent user - used to verify that users can't access each other's data
+    """
+    return login_headers(client, register_user(client, make_email()))

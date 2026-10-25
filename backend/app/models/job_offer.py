@@ -3,7 +3,10 @@ from datetime import datetime
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, UUID, Text, ForeignKey, DateTime, func
+from sqlalchemy.dialects.postgresql import JSONB
+from pgvector.sqlalchemy import Vector
 
+from app.core.constants import EMBEDDING_DIM
 from app.core.database import Base
 
 
@@ -17,10 +20,17 @@ class JobOffer(Base):
         index=True
     )
 
-    #TODO: Czy te pola powinny być nullable?
-    title: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    company: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     description: Mapped[str] = mapped_column(Text, nullable=False)
+
+    # Embedding size depends on the chosen embedding model, see EMBEDDING_DIM
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)
+
+    # Skills detected by the skill extractor (filled later)
+    extracted_skills: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 

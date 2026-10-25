@@ -1,7 +1,8 @@
 import uuid
+from datetime import datetime
 
-from sqlalchemy import ForeignKey, Numeric, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import DateTime, Float, ForeignKey, String, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -17,13 +18,27 @@ class MatchAnalysis(Base):
         index=True
     )
 
-    #TODO: Zmień aby missing skills było jsonem albo listą skilli
-    missing_skills: Mapped[str] = mapped_column(Text, nullable=False)
+    # Cosine similarity between the whole CV and the whole offer embeddings
+    score_semantic: Mapped[float] = mapped_column(Float, nullable=False)
 
-    cosine_similarity: Mapped[float] = mapped_column(Numeric, nullable=False)
+    # Weighted coverage of the skills required by the offer (0-1)
+    score_skill: Mapped[float] = mapped_column(Float, nullable=False)
+
+    # Hybrid score combining the semantic and skill scores
+    score_final: Mapped[float] = mapped_column(Float, nullable=False)
+
+    matched_skills: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+
+    missing_skills: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+
+    # Version of the matching algorithm, needed for evaluation.
+    # No unique constraint on (cv_id, offer_id): one pair may have several analyses (method versions).
+    method_version: Mapped[str] = mapped_column(String(20), nullable=False, server_default="v1")
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(column="users.id"), nullable=False)
-    
+
     user: Mapped["User"] = relationship("User", back_populates="match_analyses")
 
     offer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(column="job_offers.id"), nullable=False)

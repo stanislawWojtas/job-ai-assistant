@@ -9,6 +9,11 @@ class JobOfferBase(BaseModel):
         max_length=100,
         description="Role name (e.g. Junior Python Developer)"
     )
+    company: str | None = Field(
+        None,
+        max_length=100,
+        description="Company offering the position"
+    )
     description: str = Field(
         ...,
         min_length=20,
@@ -22,4 +27,5 @@ class JobOfferResponse(JobOfferBase):
     id: uuid.UUID
     user_id: uuid.UUID
     created_at: datetime
+    extracted_skills: list[str] | None = Field(None, description="Skills detected in the offer")
     model_config = ConfigDict(from_attributes=True)

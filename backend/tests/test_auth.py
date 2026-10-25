@@ -228,3 +228,13 @@ class TestJobsAuth:
 
     def test_requires_token(self, client):
         assert client.post("/jobs", json=self.payload).status_code == 401
+
+    def test_company_is_saved_and_returned(self, client, auth_headers):
+        response = client.post("/jobs", json={**self.payload, "company": "Acme"}, headers=auth_headers)
+        assert response.status_code == 201
+        assert response.json()["company"] == "Acme"
+
+    def test_company_is_optional(self, client, auth_headers):
+        response = client.post("/jobs", json=self.payload, headers=auth_headers)
+        assert response.status_code == 201
+        assert response.json()["company"] is None

@@ -8,6 +8,8 @@ class SkillBase(BaseModel):
         max_length=100,
         description="Skill name (e.g. Python, Docker)"
     )
+    aliases: list[str] = Field(default_factory=list, description="Synonyms (e.g. JS for JavaScript)")
+    category: str | None = Field(None, max_length=50, description="Skill category (e.g. language, framework)")
 
 class SkillCreate(SkillBase):
     pass

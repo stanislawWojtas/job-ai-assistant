@@ -4,7 +4,11 @@ from sqlalchemy.orm import Session
 
 from app.models.job_offer import JobOffer
 from app.repositories.job_offer_repository import JobOfferRepository
-from app.schemas.job_offer import JobOfferCreate
+from app.schemas.job_offer import JobOfferCreate, JobOfferUpdate
+
+
+class JobOfferNotFound(Exception):
+    pass
 
 
 class JobOfferService:
@@ -23,3 +27,34 @@ class JobOfferService:
         self.db.commit()
         self.db.refresh(job_offer)
         return job_offer
+
+    def list_job_offers(self, user_id: uuid.UUID) -> list[JobOffer]:
+        return self.job_offers.list_for_user(user_id)
+
+    def get_job_offer(self, job_offer_id: uuid.UUID, user_id: uuid.UUID) -> JobOffer:
+        job_offer = self.job_offers.get_for_user(job_offer_id, user_id)
+        if job_offer is None:
+            raise JobOfferNotFound
+        return job_offer
+
+    def update_job_offer(self, job_offer_id: uuid.UUID, user_id: uuid.UUID, payload: JobOfferUpdate) -> JobOffer:
+        job_offer = self.get_job_offer(job_offer_id, user_id)
+        changes = payload.model_dump(exclude_unset=True)
+
+        if "description" in changes and changes["description"] != job_offer.description:
+            # Derived data no longer matches the text.
+            # TODO: recompute embedding and extracted skills here once the NLP module exists
+            job_offer.embedding = None
+            job_offer.extracted_skills = None
+
+        for field, value in changes.items():
+            setattr(job_offer, field, value)
+
+        self.db.commit()
+        self.db.refresh(job_offer)
+        return job_offer
+
+    def delete_job_offer(self, job_offer_id: uuid.UUID, user_id: uuid.UUID) -> None:
+        job_offer = self.get_job_offer(job_offer_id, user_id)
+        self.job_offers.delete(job_offer)
+        self.db.commit()

@@ -1,7 +1,7 @@
 import uuid
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.models.job_offer import JobOffer
 
@@ -28,6 +28,8 @@ class JobOfferRepository:
     def list_for_user(self, user_id: uuid.UUID) -> list[JobOffer]:
         return list(self.db.scalars(
             select(JobOffer)
+            # List view needs only summary fields; skip heavy text and embedding columns
+            .options(load_only(JobOffer.id, JobOffer.title, JobOffer.company, JobOffer.created_at))
             .where(JobOffer.user_id == user_id)
             .order_by(JobOffer.created_at.desc(), JobOffer.id)
         ))

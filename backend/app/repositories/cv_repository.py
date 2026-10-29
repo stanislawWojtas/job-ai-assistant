@@ -1,7 +1,7 @@
 import uuid
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.models.cv import CVDocument
 
@@ -28,6 +28,8 @@ class CVRepository:
     def list_for_user(self, user_id: uuid.UUID) -> list[CVDocument]:
         return list(self.db.scalars(
             select(CVDocument)
+            # List view needs only summary fields; skip heavy text and embedding columns
+            .options(load_only(CVDocument.id, CVDocument.name, CVDocument.created_at))
             .where(CVDocument.user_id == user_id)
             .order_by(CVDocument.created_at.desc(), CVDocument.id)
         ))

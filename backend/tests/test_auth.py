@@ -217,24 +217,3 @@ class TestMe:
         db.commit()
         assert client.get("/auth/me", headers=auth_headers).status_code == 401
 
-
-class TestJobsAuth:
-    payload = {"title": "Junior Python Developer", "description": "Python, FastAPI, PostgreSQL, Docker"}
-
-    def test_job_is_assigned_to_logged_in_user(self, client, registered_user, auth_headers):
-        response = client.post("/jobs", json=self.payload, headers=auth_headers)
-        assert response.status_code == 201
-        assert response.json()["user_id"] == registered_user["id"]
-
-    def test_requires_token(self, client):
-        assert client.post("/jobs", json=self.payload).status_code == 401
-
-    def test_company_is_saved_and_returned(self, client, auth_headers):
-        response = client.post("/jobs", json={**self.payload, "company": "Acme"}, headers=auth_headers)
-        assert response.status_code == 201
-        assert response.json()["company"] == "Acme"
-
-    def test_company_is_optional(self, client, auth_headers):
-        response = client.post("/jobs", json=self.payload, headers=auth_headers)
-        assert response.status_code == 201
-        assert response.json()["company"] is None

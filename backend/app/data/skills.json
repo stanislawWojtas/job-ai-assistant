@@ -101,6 +101,16 @@
   {"name": "Windows Forms", "category": "framework", "aliases": ["WinForms"], "implies": [".NET"]},
   {"name": "WCF", "category": "framework", "aliases": ["Windows Communication Foundation"], "implies": [".NET"]},
   {"name": "Xamarin", "category": "framework", "aliases": [], "implies": [".NET"]},
+  {"name": "Spring MVC", "category": "framework", "aliases": [], "implies": ["Spring"]},
+  {"name": "Spring Data", "category": "framework", "aliases": [], "implies": ["Spring"]},
+  {"name": "Spring WebFlux", "category": "framework", "aliases": [], "implies": ["Spring"]},
+  {"name": "JPA", "category": "framework", "aliases": ["Java Persistence API", "Jakarta Persistence"], "implies": ["Java"]},
+  {"name": "JDBC", "category": "framework", "aliases": ["Java Database Connectivity"], "implies": ["Java"]},
+  {"name": "JMS", "category": "framework", "aliases": ["Java Message Service", "Jakarta Messaging"], "implies": ["Java"]},
+  {"name": "JSF", "category": "framework", "aliases": ["JavaServer Faces", "Jakarta Faces"], "implies": ["Java"]},
+  {"name": "EJB", "category": "framework", "aliases": ["Enterprise JavaBeans", "Jakarta Enterprise Beans"], "implies": ["Jakarta EE"]},
+  {"name": "Unity", "category": "framework", "aliases": ["Unity3D", "Unity Engine"], "implies": []},
+  {"name": "Unreal Engine", "category": "framework", "aliases": [], "implies": []},
   {"name": "Pandas", "category": "data_ml", "aliases": [], "implies": ["Python"]},
   {"name": "NumPy", "category": "data_ml", "aliases": [], "implies": ["Python"]},
   {"name": "SciPy", "category": "data_ml", "aliases": [], "implies": ["Python"]},
@@ -368,6 +378,8 @@
   {"name": "Red Hat Enterprise Linux", "category": "tool", "aliases": ["RHEL"], "implies": ["Linux"]},
   {"name": "ServiceNow", "category": "tool", "aliases": [], "implies": []},
   {"name": "Team Foundation Server", "category": "tool", "aliases": ["TFS"], "implies": []},
+  {"name": "Arduino", "category": "tool", "aliases": [], "implies": []},
+  {"name": "Raspberry Pi", "category": "tool", "aliases": [], "implies": []},
   {"name": "REST API", "category": "practice", "aliases": ["REST", "RESTful API", "RESTful"], "implies": []},
   {"name": "GraphQL", "category": "practice", "aliases": [], "implies": []},
   {"name": "gRPC", "category": "practice", "aliases": [], "implies": []},
@@ -433,5 +445,6 @@
   {"name": "TLS", "category": "practice", "aliases": ["Transport Layer Security", "SSL", "SSL/TLS"], "implies": []},
   {"name": "TOGAF", "category": "practice", "aliases": ["The Open Group Architecture Framework"], "implies": []},
   {"name": "Version Control", "category": "practice", "aliases": ["Source Control"], "implies": []},
-  {"name": "Web Scraping", "category": "practice", "aliases": [], "implies": []}
+  {"name": "Web Scraping", "category": "practice", "aliases": [], "implies": []},
+  {"name": "IoT", "category": "practice", "aliases": ["Internet of Things"], "implies": []}
 ]

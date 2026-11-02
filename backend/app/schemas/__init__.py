@@ -9,7 +9,7 @@ from app.schemas.job_offer import JobOfferBase, JobOfferCreate, JobOfferResponse
 from app.schemas.match_analysis import MatchAnalysisBase, MatchAnalysisCreate, MatchAnalysisResponse
 from app.schemas.skill import SkillBase, SkillResponse, SkillSeedEntry
 from app.schemas.user import UserBase, UserCreate, UserResponse
-from app.schemas.user_skill import UserSkillBase, UserSkillCreate, UserSkillResponse
+from app.schemas.user_skill import UserSkillsUpdate
 
 __all__ = [
     "CoverLetterBase", "CoverLetterCreate", "CoverLetterResponse",
@@ -19,5 +19,5 @@ __all__ = [
     "MatchAnalysisBase", "MatchAnalysisCreate", "MatchAnalysisResponse",
     "SkillBase", "SkillResponse", "SkillSeedEntry",
     "UserBase", "UserCreate", "UserResponse",
-    "UserSkillBase", "UserSkillCreate", "UserSkillResponse",
+    "UserSkillsUpdate",
 ]

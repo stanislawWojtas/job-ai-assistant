@@ -9,12 +9,19 @@ from sqlalchemy.orm import Session
 from app.core.database import SessionLocal, engine
 from app.main import app
 from app.models.user import User
+from app.services.skill_seed import seed_skills
 
 # Every test user gets this prefix so cleanup never touches real data
 TEST_EMAIL_PREFIX = "pytest_"
 TEST_PASSWORD = "secret123"
 
 engine.echo = False
+
+
+@pytest.fixture(scope="session", autouse=True)
+def seed_skill_dictionary() -> None:
+    with SessionLocal() as session:
+        seed_skills(session)
 
 
 @pytest.fixture

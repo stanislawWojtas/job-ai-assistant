@@ -10,10 +10,13 @@ from app.core.security import decode_access_token
 from app.models.user import User
 from app.repositories.cv_repository import CVRepository
 from app.repositories.job_offer_repository import JobOfferRepository
+from app.repositories.skill_repository import SkillRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.user_skill_repository import UserSkillRepository
 from app.services.auth_service import AuthService
 from app.services.cv_service import CVService
 from app.services.job_offer_service import JobOfferService
+from app.services.skill_service import SkillService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -35,9 +38,19 @@ def get_cv_repository(db: SessionDep) -> CVRepository:
     return CVRepository(db)
 
 
+def get_skill_repository(db: SessionDep) -> SkillRepository:
+    return SkillRepository(db)
+
+
+def get_user_skill_repository(db: SessionDep) -> UserSkillRepository:
+    return UserSkillRepository(db)
+
+
 UserRepositoryDep = Annotated[UserRepository, Depends(get_user_repository)]
 JobOfferRepositoryDep = Annotated[JobOfferRepository, Depends(get_job_offer_repository)]
 CVRepositoryDep = Annotated[CVRepository, Depends(get_cv_repository)]
+SkillRepositoryDep = Annotated[SkillRepository, Depends(get_skill_repository)]
+UserSkillRepositoryDep = Annotated[UserSkillRepository, Depends(get_user_skill_repository)]
 
 
 # ---------- Services ----------
@@ -54,9 +67,18 @@ def get_cv_service(db: SessionDep, cvs: CVRepositoryDep) -> CVService:
     return CVService(db, cvs)
 
 
+def get_skill_service(
+        db: SessionDep,
+        skills: SkillRepositoryDep,
+        user_skills: UserSkillRepositoryDep
+) -> SkillService:
+    return SkillService(db, skills, user_skills)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 JobOfferServiceDep = Annotated[JobOfferService, Depends(get_job_offer_service)]
 CVServiceDep = Annotated[CVService, Depends(get_cv_service)]
+SkillServiceDep = Annotated[SkillService, Depends(get_skill_service)]
 
 
 # ---------- Auth ----------

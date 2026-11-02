@@ -18,7 +18,17 @@ class SkillSeedEntry(SkillBase):
     """
     One entry of the skill dictionary file.
     """
-    category: Literal["language", "framework", "database", "tool", "cloud", "practice"]
+    category: Literal[
+        "language",
+        "framework",
+        "data_ml",
+        "database",
+        "cloud",
+        "devops",
+        "testing",
+        "tool",
+        "practice"
+    ]
     model_config = ConfigDict(extra="forbid")
 
 class SkillResponse(SkillBase):

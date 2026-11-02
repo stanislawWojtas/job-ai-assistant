@@ -6,8 +6,8 @@ from app.core.constants import POSTGRES_INTEGER_MAX
 
 
 class UserSkillsUpdate(BaseModel):
-    # The upper bound keeps oversized IDs from reaching the query, where PostgreSQL would reject them with an error
-    skill_ids: list[Annotated[int, Field(le=POSTGRES_INTEGER_MAX)]] = Field(
+    # Primary keys are positive INTEGERs; IDs outside that range would make PostgreSQL fail the query with an error
+    skill_ids: list[Annotated[int, Field(gt=0, le=POSTGRES_INTEGER_MAX)]] = Field(
         ...,
         description="IDs of dictionary skills; replaces the whole profile, an empty list clears it"
     )

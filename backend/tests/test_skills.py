@@ -1,5 +1,7 @@
 import json
 import re
+import uuid
+from concurrent.futures import ThreadPoolExecutor, wait
 
 import pytest
 from pydantic import ValidationError
@@ -7,9 +9,11 @@ from sqlalchemy import func, select
 
 from app.core.constants import SKILLS_SEED_PATH
 from app.models.skill import Skill
+from app.repositories.user_skill_repository import UserSkillRepository
 from app.services.skill_seed import InvalidSkillDictionary, load_skill_entries, seed_skills
 
 UNKNOWN_SKILL_ID = 2_000_000_000
+CONCURRENT_PUT_WAIT_SECONDS = 1
 
 
 def entry(name: str, category: str = "tool", aliases: list[str] | None = None, implies: list[str] | None = None) -> dict:
@@ -134,6 +138,24 @@ class TestUserSkillProfile:
         assert [skill["name"] for skill in response.json()] == ["Python"]
 
 
+class TestUserSkillConcurrency:
+    def test_put_waits_for_open_replacement_and_overwrites_it(self, client, db, registered_user, auth_headers):
+        python_id, docker_id = skill_ids(client, auth_headers, "Python", "Docker")
+
+        # An uncommitted replacement stands in for a first PUT that is still in progress
+        UserSkillRepository(db).replace_for_user(uuid.UUID(registered_user["id"]), [python_id])
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            second_put = executor.submit(client.put, "/me/skills", json={"skill_ids": [docker_id]}, headers=auth_headers)
+            wait([second_put], timeout=CONCURRENT_PUT_WAIT_SECONDS)
+            assert not second_put.done()
+
+            db.commit()
+            assert second_put.result().status_code == 200
+
+        assert profile_names(client, auth_headers) == ["Docker"]
+
+
 class TestUserSkillIsolation:
     def test_profile_is_not_visible_to_other_user(self, client, auth_headers, other_auth_headers):
         ids = skill_ids(client, auth_headers, "Python")
@@ -174,7 +196,7 @@ class TestSkillsValidation:
         assert str(UNKNOWN_SKILL_ID) in response.json()["detail"]
         assert profile_names(client, auth_headers) == ["Python"]
 
-    @pytest.mark.parametrize("skill_id", [2**31, 10**30, -1])
+    @pytest.mark.parametrize("skill_id", [2**31, 10**30, 0, -1, -(2**31) - 1, -(10**30)])
     def test_out_of_range_skill_id_returns_422(self, client, auth_headers, skill_id):
         assert client.put("/me/skills", json={"skill_ids": [skill_id]}, headers=auth_headers).status_code == 422
 

@@ -1,17 +1,13 @@
-import uuid
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
-from app.schemas.skill import SkillResponse
+from app.core.constants import POSTGRES_INTEGER_MAX
 
 
-class UserSkillBase(BaseModel):
-    skill_id: int = Field(..., description="ID of the skill from the dictionary")
-
-class UserSkillCreate(UserSkillBase):
-    pass
-
-class UserSkillResponse(UserSkillBase):
-    user_id: uuid.UUID
-    skill: SkillResponse
-    model_config = ConfigDict(from_attributes=True)
+class UserSkillsUpdate(BaseModel):
+    # Primary keys are positive INTEGERs; IDs outside that range would make PostgreSQL fail the query with an error
+    skill_ids: list[Annotated[int, Field(gt=0, le=POSTGRES_INTEGER_MAX)]] = Field(
+        ...,
+        description="IDs of dictionary skills; replaces the whole profile, an empty list clears it"
+    )

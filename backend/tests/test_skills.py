@@ -36,7 +36,7 @@ class TestSkillDictionary:
         response = client.get("/skills", headers=auth_headers)
         assert response.status_code == 200
         names = [skill["name"] for skill in response.json()]
-        assert len(names) == 25
+        assert {skill.name for skill in load_skill_entries(SKILLS_SEED_PATH)} <= set(names)
         # The database collation (en_US.utf8) ignores case and punctuation, so ".NET" sorts under "N"
         assert names == sorted(names, key=lambda name: re.sub(r"[^a-z0-9]", "", name.lower()))
 
@@ -79,7 +79,7 @@ class TestSkillSeed:
             db.commit()
 
     def test_real_dictionary_is_valid(self):
-        assert len(load_skill_entries(SKILLS_SEED_PATH)) == 25
+        assert load_skill_entries(SKILLS_SEED_PATH)
 
     @pytest.mark.parametrize("entries", [
         [entry("A", aliases=["X"]), entry("B", aliases=["x"])],

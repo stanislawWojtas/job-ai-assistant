@@ -14,6 +14,9 @@ class Skill(Base):
     # Synonyms, e.g. "JS" for "JavaScript", "k8s" for "Kubernetes"
     aliases: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
 
+    # Names of directly implied skills, e.g. "JavaScript" for "TypeScript"; used by the skill extractor
+    implies: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+
     # e.g. "language", "framework", "database", "tool"
     category: Mapped[str | None] = mapped_column(String(50), nullable=True)
 

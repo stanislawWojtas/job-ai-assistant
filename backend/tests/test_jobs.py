@@ -4,6 +4,7 @@ import pytest
 
 from app.core.constants import EMBEDDING_DIM
 from app.models.job_offer import JobOffer
+from app.services.text_embedder import embed_text
 
 JOB_PAYLOAD = {"title": "Junior Python Developer", "description": "Python, FastAPI, PostgreSQL, Docker"}
 # Differs from what the extractor finds in JOB_PAYLOAD, so a recomputation would be visible
@@ -136,10 +137,11 @@ class TestJobDerivedDataReset:
         db.commit()
         return job
 
-    def test_description_change_recomputes_skills_and_clears_embedding(self, client, db, auth_headers, job_with_skills):
+    def test_description_change_recomputes_skills_and_embedding(self, client, db, auth_headers, job_with_skills):
+        new_description = "Java, Spring Boot, Kafka, Kubernetes"
         response = client.patch(
             f"/jobs/{job_with_skills['id']}",
-            json={"description": "Java, Spring Boot, Kafka, Kubernetes"},
+            json={"description": new_description},
             headers=auth_headers,
         )
         assert response.status_code == 200
@@ -148,7 +150,25 @@ class TestJobDerivedDataReset:
         db.expire_all()
         row = db.get(JobOffer, uuid.UUID(job_with_skills["id"]))
         assert {skill["skill"] for skill in row.extracted_skills} == {"Java", "Spring Boot", "Apache Kafka", "Kubernetes"}
-        assert row.embedding is None
+        assert row.embedding == pytest.approx(embed_text(new_description))
+
+    def test_embedding_is_stored_and_follows_description_only(self, client, db, auth_headers):
+        job = create_job(client, auth_headers)
+        job_url = f"/jobs/{job['id']}"
+        assert "embedding" not in job
+
+        def stored_embedding() -> list[float]:
+            db.expire_all()
+            return db.get(JobOffer, uuid.UUID(job["id"])).embedding
+
+        created = stored_embedding()
+        assert len(created) == EMBEDDING_DIM
+
+        client.patch(job_url, json={"title": "New title"}, headers=auth_headers)
+        assert stored_embedding() == created
+
+        client.patch(job_url, json={"description": "Java, Spring Boot, Kafka, Kubernetes"}, headers=auth_headers)
+        assert stored_embedding() != created
 
     def test_title_change_keeps_skills(self, client, auth_headers, job_with_skills):
         response = client.patch(f"/jobs/{job_with_skills['id']}", json={"title": "New title"}, headers=auth_headers)

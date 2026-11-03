@@ -1,10 +1,13 @@
 import uuid
 
 import pytest
+from sqlalchemy import select
 
 from app.core.constants import EMBEDDING_DIM
 from app.models.cv import CVDocument
+from app.models.job_offer import JobOffer
 from app.services.pdf_text_extractor import MAX_PDF_SIZE_BYTES, _normalize
+from app.services.text_embedder import embed_text
 from tests.pdf_factory import make_pdf
 
 CV_CONTENT = "Jan Kowalski - Python Developer. Skills: Python, FastAPI, PostgreSQL, Docker, Git."
@@ -137,10 +140,9 @@ class TestCVDerivedDataReset:
         db.commit()
         return cv
 
-    def test_content_change_recomputes_skills_and_clears_embedding(self, client, db, auth_headers, cv_with_skills):
-        response = client.patch(
-            f"/cvs/{cv_with_skills['id']}", json={"content": CV_CONTENT + " Terraform."}, headers=auth_headers
-        )
+    def test_content_change_recomputes_skills_and_embedding(self, client, db, auth_headers, cv_with_skills):
+        new_content = CV_CONTENT + " Terraform."
+        response = client.patch(f"/cvs/{cv_with_skills['id']}", json={"content": new_content}, headers=auth_headers)
         assert response.status_code == 200
         assert "Terraform" in skill_names(response.json())
         assert "Rust" not in skill_names(response.json())
@@ -148,7 +150,25 @@ class TestCVDerivedDataReset:
         db.expire_all()
         row = db.get(CVDocument, uuid.UUID(cv_with_skills["id"]))
         assert "Terraform" in {skill["skill"] for skill in row.extracted_skills}
-        assert row.embedding is None
+        assert row.embedding == pytest.approx(embed_text(new_content))
+
+    def test_embedding_is_stored_and_follows_content_only(self, client, db, auth_headers):
+        cv = create_cv(client, auth_headers)
+        cv_url = f"/cvs/{cv['id']}"
+        assert "embedding" not in cv
+
+        def stored_embedding() -> list[float]:
+            db.expire_all()
+            return db.get(CVDocument, uuid.UUID(cv["id"])).embedding
+
+        created = stored_embedding()
+        assert len(created) == EMBEDDING_DIM
+
+        client.patch(cv_url, json={"name": "Renamed CV"}, headers=auth_headers)
+        assert stored_embedding() == created
+
+        client.patch(cv_url, json={"content": CV_CONTENT + " Also: Kubernetes, Terraform."}, headers=auth_headers)
+        assert stored_embedding() != created
 
     def test_name_change_keeps_skills(self, client, auth_headers, cv_with_skills):
         response = client.patch(f"/cvs/{cv_with_skills['id']}", json={"name": "New"}, headers=auth_headers)
@@ -157,6 +177,33 @@ class TestCVDerivedDataReset:
     def test_same_content_keeps_skills(self, client, auth_headers, cv_with_skills):
         response = client.patch(f"/cvs/{cv_with_skills['id']}", json={"content": CV_CONTENT}, headers=auth_headers)
         assert response.json()["extracted_skills"] == STORED_SKILLS
+
+
+class TestCVOfferSimilarityInDatabase:
+    def test_postgres_scores_matching_offer_higher(self, client, db, auth_headers):
+        cv = create_cv(
+            client,
+            auth_headers,
+            content="Backend developer. Built REST APIs in Python and FastAPI with PostgreSQL databases.",
+        )
+
+        def similarity(description: str) -> float:
+            response = client.post(
+                "/jobs",
+                json={"title": "Open position", "description": description},
+                headers=auth_headers,
+            )
+            return db.scalar(
+                select(1 - CVDocument.embedding.cosine_distance(JobOffer.embedding))
+                .select_from(CVDocument)
+                .join(JobOffer, JobOffer.id == uuid.UUID(response.json()["id"]))
+                .where(CVDocument.id == uuid.UUID(cv["id"]))
+            )
+
+        matching = similarity("We are looking for a Python backend developer to build REST APIs with FastAPI.")
+        unrelated = similarity("We are looking for a pastry chef to bake cakes and bread in our family bakery.")
+
+        assert matching > unrelated
 
 
 # ---------- Security ----------
@@ -239,6 +286,10 @@ class TestCVUpload:
 
         listed = client.get("/cvs", headers=auth_headers).json()
         assert [item["id"] for item in listed] == [body["id"]]
+
+    def test_pdf_cv_gets_an_embedding(self, client, db, auth_headers):
+        body = upload(client, auth_headers, make_pdf(PDF_LINES)).json()
+        assert len(db.get(CVDocument, uuid.UUID(body["id"])).embedding) == EMBEDDING_DIM
 
     def test_not_a_pdf(self, client, auth_headers):
         response = upload(client, auth_headers, b"Just plain text, " * 10, filename="cv.txt", content_type="text/plain")

@@ -8,6 +8,7 @@ from app.repositories.skill_repository import SkillRepository
 from app.schemas.cv import CVDocumentCreate, CVDocumentUpdate
 from app.services.pdf_text_extractor import extract_text_from_pdf
 from app.services.skill_extractor import extract_skills
+from app.services.text_embedder import embed_text
 
 
 class CVNotFound(Exception):
@@ -44,8 +45,7 @@ class CVService:
 
         if "content" in changes and changes["content"] != cv.content:
             # Derived data no longer matches the text.
-            # TODO: recompute the embedding here once the embedding module exists
-            cv.embedding = None
+            cv.embedding = embed_text(changes["content"])
             cv.extracted_skills = self._extract_skills(changes["content"])
 
         for field, value in changes.items():
@@ -65,6 +65,7 @@ class CVService:
             name=name,
             content=content,
             user_id=user_id,
+            embedding=embed_text(content),
             extracted_skills=self._extract_skills(content)
         )
         self.cvs.add(cv)

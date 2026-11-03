@@ -59,12 +59,16 @@ def get_auth_service(db: SessionDep, users: UserRepositoryDep) -> AuthService:
     return AuthService(db, users)
 
 
-def get_job_offer_service(db: SessionDep, job_offers: JobOfferRepositoryDep) -> JobOfferService:
-    return JobOfferService(db, job_offers)
+def get_job_offer_service(
+        db: SessionDep,
+        job_offers: JobOfferRepositoryDep,
+        skills: SkillRepositoryDep
+) -> JobOfferService:
+    return JobOfferService(db, job_offers, skills)
 
 
-def get_cv_service(db: SessionDep, cvs: CVRepositoryDep) -> CVService:
-    return CVService(db, cvs)
+def get_cv_service(db: SessionDep, cvs: CVRepositoryDep, skills: SkillRepositoryDep) -> CVService:
+    return CVService(db, cvs, skills)
 
 
 def get_skill_service(

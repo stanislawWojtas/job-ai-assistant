@@ -6,12 +6,23 @@ from app.core.constants import EMBEDDING_DIM
 from app.models.job_offer import JobOffer
 
 JOB_PAYLOAD = {"title": "Junior Python Developer", "description": "Python, FastAPI, PostgreSQL, Docker"}
+# Differs from what the extractor finds in JOB_PAYLOAD, so a recomputation would be visible
+STORED_SKILLS = [{
+    "skill": "Rust",
+    "weight": 2.0,
+    "inferred": False,
+    "evidence": [{"section": "requirements", "snippet": "Stored by the test"}],
+}]
 
 
 def create_job(client, headers, **overrides) -> dict:
     response = client.post("/jobs", json={**JOB_PAYLOAD, **overrides}, headers=headers)
     assert response.status_code == 201
     return response.json()
+
+
+def skill_names(job: dict) -> set[str]:
+    return {skill["skill"] for skill in job["extracted_skills"]}
 
 
 class TestJobsAuth:
@@ -86,33 +97,70 @@ class TestJobLifecycle:
         assert client.delete(url, headers=auth_headers).status_code == 404
 
 
+class TestJobSkillExtraction:
+    def test_create_returns_skills_with_weight_and_evidence(self, client, auth_headers):
+        description = "Requirements\n- Spring Boot and SQL\nNice to have\n- Docker\nBenefits\n- Kubernetes training"
+        job = create_job(client, auth_headers, description=description)
+        skills = {skill["skill"]: skill for skill in job["extracted_skills"]}
+
+        assert skills["Spring Boot"] == {
+            "skill": "Spring Boot",
+            "weight": 2.0,
+            "inferred": False,
+            "evidence": [{"section": "requirements", "snippet": "Spring Boot and SQL"}],
+        }
+        assert skills["Docker"]["weight"] == 1.0
+        assert set(skills) == {"Spring Boot", "SQL", "Docker"}
+
+    def test_description_edit_recomputes_skills(self, client, auth_headers):
+        job = create_job(client, auth_headers)
+        new_description = "Requirements\nKotlin and Apache Kafka"
+
+        patched = client.patch(f"/jobs/{job['id']}", json={"description": new_description}, headers=auth_headers).json()
+
+        assert skill_names(patched) == {"Kotlin", "Apache Kafka"}
+        assert client.get(f"/jobs/{job['id']}", headers=auth_headers).json() == patched
+
+    def test_offer_without_known_skills_has_empty_list(self, client, auth_headers):
+        job = create_job(client, auth_headers, description="Friendly team looking for a new colleague.")
+        assert job["extracted_skills"] == []
+
+
 class TestJobDerivedDataReset:
     @pytest.fixture
     def job_with_skills(self, client, db, auth_headers) -> dict:
         job = create_job(client, auth_headers)
         row = db.get(JobOffer, uuid.UUID(job["id"]))
-        row.extracted_skills = ["Python", "FastAPI"]
+        row.extracted_skills = STORED_SKILLS
         row.embedding = [0.1] * EMBEDDING_DIM
         db.commit()
         return job
 
-    def test_description_change_clears_skills_and_embedding(self, client, db, auth_headers, job_with_skills):
+    def test_description_change_recomputes_skills_and_clears_embedding(self, client, db, auth_headers, job_with_skills):
         response = client.patch(
             f"/jobs/{job_with_skills['id']}",
             json={"description": "Java, Spring Boot, Kafka, Kubernetes"},
             headers=auth_headers,
         )
         assert response.status_code == 200
-        assert response.json()["extracted_skills"] is None
+        assert skill_names(response.json()) == {"Java", "Spring Boot", "Apache Kafka", "Kubernetes"}
 
         db.expire_all()
         row = db.get(JobOffer, uuid.UUID(job_with_skills["id"]))
-        assert row.extracted_skills is None
+        assert {skill["skill"] for skill in row.extracted_skills} == {"Java", "Spring Boot", "Apache Kafka", "Kubernetes"}
         assert row.embedding is None
 
     def test_title_change_keeps_skills(self, client, auth_headers, job_with_skills):
         response = client.patch(f"/jobs/{job_with_skills['id']}", json={"title": "New title"}, headers=auth_headers)
-        assert response.json()["extracted_skills"] == ["Python", "FastAPI"]
+        assert response.json()["extracted_skills"] == STORED_SKILLS
+
+    def test_same_description_keeps_skills(self, client, auth_headers, job_with_skills):
+        response = client.patch(
+            f"/jobs/{job_with_skills['id']}",
+            json={"description": JOB_PAYLOAD["description"]},
+            headers=auth_headers,
+        )
+        assert response.json()["extracted_skills"] == STORED_SKILLS
 
 
 class TestJobIsolation:

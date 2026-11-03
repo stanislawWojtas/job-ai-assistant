@@ -31,8 +31,8 @@ class CVDocument(Base):
     # Embedding size depends on the chosen embedding model, see EMBEDDING_DIM
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)
 
-    # Skills detected by the skill extractor (filled later)
-    extracted_skills: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
+    # Output of app.services.skill_extractor: dumped ExtractedSkill items with weight and evidence
+    extracted_skills: Mapped[list[dict] | None] = mapped_column(JSONB, nullable=True)
 
     user: Mapped["User"] = relationship("User", back_populates="cv_documents")
 

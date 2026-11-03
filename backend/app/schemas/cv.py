@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.extracted_skill import ExtractedSkill
+
 
 class CVDocumentBase(BaseModel):
     name: str = Field(
@@ -48,5 +50,5 @@ class CVDocumentResponse(CVDocumentBase):
     id: uuid.UUID
     user_id: uuid.UUID
     created_at: datetime
-    extracted_skills: list[str] | None = Field(None, description="Skills detected in the CV")
+    extracted_skills: list[ExtractedSkill] | None = Field(None, description="Skills detected in the CV")
     model_config = ConfigDict(from_attributes=True)

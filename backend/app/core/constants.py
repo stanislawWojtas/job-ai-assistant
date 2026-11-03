@@ -10,3 +10,110 @@ SKILLS_SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "skills.jso
 
 # Largest value of the PostgreSQL INTEGER type, used by the skills primary key
 POSTGRES_INTEGER_MAX = 2_147_483_647
+
+# ---------- Skill extractor: spaCy ----------
+
+SPACY_MODEL_NAME = "en_core_web_sm"
+SPACY_EXCLUDED_COMPONENTS = ["parser", "lemmatizer", "ner"]
+# Without this rule "C#/.NET" and "C++/Java" stay single tokens and never match the dictionary
+SKILL_TOKEN_INFIX = r"[/#]"
+# PDF text uses this hyphen in names like scikit-learn, which then do not match the dictionary
+NON_BREAKING_HYPHEN = "‑"
+# Terms this short are ordinary text in other letter cases ("go", "ai"), so their case must match
+CASE_SENSITIVE_MAX_LENGTH = 2
+# These terms are also ordinary English words ("the rest of the team", "react quickly"). A false skill
+# undermines the extractor more than a missed one, so they count only in the spelling of the dictionary
+CASE_SENSITIVE_TERMS = {
+    "REST",
+    "SOLID",
+    "React",
+    "Spring",
+    "Rust",
+    "Swift",
+    "Spark",
+    "Unity",
+    "Chef",
+    "Puppet",
+    "Jest",
+    "Helm",
+    "Bootstrap",
+    "Electron",
+    "Eclipse",
+    "Flask",
+    "Mocha",
+    "Dart",
+    "Ruby",
+    "Assembly",
+}
+
+# ---------- Skill extractor: lines and sections ----------
+
+BULLET_CHARS = "-*•–·"
+MAX_HEADING_WORDS = 4
+MAX_EVIDENCE_PER_SKILL = 3
+MAX_SNIPPET_LENGTH = 200
+
+# The first section with a matching keyword wins, so the order of the sections matters
+CV_SECTION_KEYWORDS = {
+    "experience": ["experience", "employment", "work history", "doświadczenie", "praca", "zatrudnienie"],
+    "projects": ["projects", "portfolio", "projekty"],
+    "education": [
+        "education",
+        "courses",
+        "certificates",
+        "certifications",
+        "edukacja",
+        "wykształcenie",
+        "kursy",
+        "certyfikaty"
+    ],
+    "skills": ["skills", "technologies", "tech stack", "umiejętności", "technologie", "kompetencje"],
+}
+OFFER_SECTION_KEYWORDS = {
+    # Goes first because "Preferred qualifications" also contains a keyword of requirements
+    "nice_to_have": ["nice to have", "nice-to-have", "bonus", "preferred", "mile widziane", "dodatkowym atutem"],
+    "requirements": [
+        "requirements",
+        "qualifications",
+        "must have",
+        "must-have",
+        "what we expect",
+        "you have",
+        "wymagania",
+        "oczekujemy"
+    ],
+    "responsibilities": [
+        "responsibilities",
+        "your tasks",
+        "what you will do",
+        "tech stack",
+        "technologies",
+        "obowiązki",
+        "zadania",
+        "zakres obowiązków"
+    ],
+    "about": ["about us", "about the job", "about the project", "about the company", "o nas", "o projekcie", "o firmie"],
+    "benefits": ["benefits", "we offer", "perks", "oferujemy", "benefity"],
+}
+SECTION_KEYWORDS = {"cv": CV_SECTION_KEYWORDS, "offer": OFFER_SECTION_KEYWORDS}
+# Section of the text before the first heading
+DEFAULT_SECTION = {"cv": "other", "offer": "unknown"}
+
+# ---------- Skill extractor: weights ----------
+
+CV_SECTION_WEIGHTS = {"experience": 1.0, "projects": 0.9, "education": 0.7, "other": 0.7, "skills": 0.6}
+# "unknown" counts as required: it is better to show the candidate a gap than to hide it
+OFFER_SECTION_WEIGHTS = {
+    "requirements": 2.0,
+    "responsibilities": 1.5,
+    "nice_to_have": 1.0,
+    "about": 0.5,
+    "benefits": 0.0,
+    "unknown": 2.0,
+}
+OFFER_OPTIONAL_PHRASES = ["nice to have", "is a plus", "is an advantage", "mile widziane", "atutem"]
+OFFER_OPTIONAL_WEIGHT = 1.0
+OFFER_REQUIRED_PHRASES = ["required", "must have", "wymagane", "wymagana", "wymagany"]
+OFFER_REQUIRED_WEIGHT = 2.0
+INFERRED_SKILL_FACTOR = 0.8
+WEIGHT_DECIMALS = 2

@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 
 from app.models.job_offer import JobOffer
 from app.repositories.job_offer_repository import JobOfferRepository
+from app.repositories.skill_repository import SkillRepository
 from app.schemas.job_offer import JobOfferCreate, JobOfferUpdate
+from app.services.skill_extractor import extract_skills
 
 
 class JobOfferNotFound(Exception):
@@ -12,16 +14,18 @@ class JobOfferNotFound(Exception):
 
 
 class JobOfferService:
-    def __init__(self, db: Session, job_offers: JobOfferRepository):
+    def __init__(self, db: Session, job_offers: JobOfferRepository, skills: SkillRepository):
         self.db = db
         self.job_offers = job_offers
+        self.skills = skills
 
     def create_job_offer(self, user_id: uuid.UUID, payload: JobOfferCreate) -> JobOffer:
         job_offer = JobOffer(
             title=payload.title,
             company=payload.company,
             description=payload.description,
-            user_id=user_id
+            user_id=user_id,
+            extracted_skills=self._extract_skills(payload.description)
         )
         self.job_offers.add(job_offer)
         self.db.commit()
@@ -43,9 +47,9 @@ class JobOfferService:
 
         if "description" in changes and changes["description"] != job_offer.description:
             # Derived data no longer matches the text.
-            # TODO: recompute embedding and extracted skills here once the NLP module exists
+            # TODO: recompute the embedding here once the embedding module exists
             job_offer.embedding = None
-            job_offer.extracted_skills = None
+            job_offer.extracted_skills = self._extract_skills(changes["description"])
 
         for field, value in changes.items():
             setattr(job_offer, field, value)
@@ -58,3 +62,7 @@ class JobOfferService:
         job_offer = self.get_job_offer(job_offer_id, user_id)
         self.job_offers.delete(job_offer)
         self.db.commit()
+
+    def _extract_skills(self, description: str) -> list[dict]:
+        extracted = extract_skills(description, "offer", self.skills.list_all())
+        return [skill.model_dump() for skill in extracted]

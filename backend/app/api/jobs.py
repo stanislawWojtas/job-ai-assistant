@@ -74,7 +74,7 @@ def update_job_offer(
         job_offer_service: JobOfferServiceDep
 ):
     """
-    Changing the description clears the extracted skills and embedding, as they no longer match the text.
+    Changing the description recomputes the extracted skills and clears the embedding.
     """
     try:
         return job_offer_service.update_job_offer(job_id, current_user.id, payload)

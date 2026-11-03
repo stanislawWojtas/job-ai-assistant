@@ -24,3 +24,6 @@ dist/
 
 # IDE
 .idea/
+
+#my test cases with personal data
+my_cases/

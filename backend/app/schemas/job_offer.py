@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 import uuid
 from datetime import datetime
 
+from app.schemas.extracted_skill import ExtractedSkill
+
 class JobOfferBase(BaseModel):
     title: str = Field(
         ...,
@@ -54,5 +56,5 @@ class JobOfferResponse(JobOfferBase):
     id: uuid.UUID
     user_id: uuid.UUID
     created_at: datetime
-    extracted_skills: list[str] | None = Field(None, description="Skills detected in the offer")
+    extracted_skills: list[ExtractedSkill] | None = Field(None, description="Skills detected in the offer")
     model_config = ConfigDict(from_attributes=True)

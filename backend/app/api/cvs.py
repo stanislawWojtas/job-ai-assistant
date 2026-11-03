@@ -108,7 +108,7 @@ def update_cv(
         cv_service: CVServiceDep
 ):
     """
-    Changing the content clears the extracted skills and embedding, as they no longer match the text.
+    Changing the content recomputes the extracted skills and clears the embedding.
     """
     try:
         return cv_service.update_cv(cv_id, current_user.id, payload)

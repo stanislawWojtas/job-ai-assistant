@@ -10,12 +10,23 @@ from tests.pdf_factory import make_pdf
 CV_CONTENT = "Jan Kowalski - Python Developer. Skills: Python, FastAPI, PostgreSQL, Docker, Git."
 CV_PAYLOAD = {"name": "Backend CV", "content": CV_CONTENT}
 PDF_LINES = ["Jan Kowalski", "Python Developer", "Skills: Python, FastAPI, PostgreSQL, Docker, Git"]
+# Differs from what the extractor finds in CV_CONTENT, so a recomputation would be visible
+STORED_SKILLS = [{
+    "skill": "Rust",
+    "weight": 1.0,
+    "inferred": False,
+    "evidence": [{"section": "experience", "snippet": "Stored by the test"}],
+}]
 
 
 def create_cv(client, headers, **overrides) -> dict:
     response = client.post("/cvs", json={**CV_PAYLOAD, **overrides}, headers=headers)
     assert response.status_code == 201
     return response.json()
+
+
+def skill_names(cv: dict) -> set[str]:
+    return {skill["skill"] for skill in cv["extracted_skills"]}
 
 
 def upload(client, headers, data: bytes, name: str = "PDF CV", filename: str = "cv.pdf",
@@ -35,7 +46,7 @@ class TestCVLifecycle:
         created = create_cv(client, auth_headers)
         assert created["user_id"] == registered_user["id"]
         assert created["content"] == CV_CONTENT
-        assert created["extracted_skills"] is None
+        assert skill_names(created) >= {"Python", "FastAPI", "PostgreSQL", "Docker", "Git"}
         cv_url = f"/cvs/{created['id']}"
 
         listed = client.get("/cvs", headers=auth_headers).json()
@@ -83,35 +94,69 @@ class TestCVLifecycle:
         assert client.delete(url, headers=auth_headers).status_code == 404
 
 
+class TestCVSkillExtraction:
+    def test_create_returns_skills_with_weight_and_evidence(self, client, auth_headers):
+        content = "Experience\n- Built REST services in Spring Boot and PostgreSQL\nSkills: Docker, Spring Boot"
+        cv = create_cv(client, auth_headers, content=content)
+        skills = {skill["skill"]: skill for skill in cv["extracted_skills"]}
+
+        assert skills["Spring Boot"] == {
+            "skill": "Spring Boot",
+            "weight": 1.0,
+            "inferred": False,
+            "evidence": [
+                {"section": "experience", "snippet": "Built REST services in Spring Boot and PostgreSQL"},
+                {"section": "skills", "snippet": "Skills: Docker, Spring Boot"},
+            ],
+        }
+        assert skills["Docker"]["weight"] == 0.6
+        assert skills["Java"]["inferred"] is True
+        assert skills["Java"]["weight"] == 0.8
+
+    def test_content_edit_recomputes_skills(self, client, auth_headers):
+        cv = create_cv(client, auth_headers)
+        new_content = "Experience\nBuilt data pipelines in Kotlin and Apache Kafka for a bank"
+
+        patched = client.patch(f"/cvs/{cv['id']}", json={"content": new_content}, headers=auth_headers).json()
+
+        assert skill_names(patched) == {"Kotlin", "Apache Kafka"}
+        assert client.get(f"/cvs/{cv['id']}", headers=auth_headers).json() == patched
+
+    def test_cv_without_known_skills_has_empty_list(self, client, auth_headers):
+        cv = create_cv(client, auth_headers, content="Friendly person who likes hiking in the mountains every weekend.")
+        assert cv["extracted_skills"] == []
+
+
 class TestCVDerivedDataReset:
     @pytest.fixture
     def cv_with_skills(self, client, db, auth_headers) -> dict:
         cv = create_cv(client, auth_headers)
         row = db.get(CVDocument, uuid.UUID(cv["id"]))
-        row.extracted_skills = ["Python", "Docker"]
+        row.extracted_skills = STORED_SKILLS
         row.embedding = [0.1] * EMBEDDING_DIM
         db.commit()
         return cv
 
-    def test_content_change_clears_skills_and_embedding(self, client, db, auth_headers, cv_with_skills):
+    def test_content_change_recomputes_skills_and_clears_embedding(self, client, db, auth_headers, cv_with_skills):
         response = client.patch(
-            f"/cvs/{cv_with_skills['id']}", json={"content": CV_CONTENT + " Rust."}, headers=auth_headers
+            f"/cvs/{cv_with_skills['id']}", json={"content": CV_CONTENT + " Terraform."}, headers=auth_headers
         )
         assert response.status_code == 200
-        assert response.json()["extracted_skills"] is None
+        assert "Terraform" in skill_names(response.json())
+        assert "Rust" not in skill_names(response.json())
 
         db.expire_all()
         row = db.get(CVDocument, uuid.UUID(cv_with_skills["id"]))
-        assert row.extracted_skills is None
+        assert "Terraform" in {skill["skill"] for skill in row.extracted_skills}
         assert row.embedding is None
 
     def test_name_change_keeps_skills(self, client, auth_headers, cv_with_skills):
         response = client.patch(f"/cvs/{cv_with_skills['id']}", json={"name": "New"}, headers=auth_headers)
-        assert response.json()["extracted_skills"] == ["Python", "Docker"]
+        assert response.json()["extracted_skills"] == STORED_SKILLS
 
     def test_same_content_keeps_skills(self, client, auth_headers, cv_with_skills):
         response = client.patch(f"/cvs/{cv_with_skills['id']}", json={"content": CV_CONTENT}, headers=auth_headers)
-        assert response.json()["extracted_skills"] == ["Python", "Docker"]
+        assert response.json()["extracted_skills"] == STORED_SKILLS
 
 
 # ---------- Security ----------
@@ -190,6 +235,7 @@ class TestCVUpload:
         assert body["name"] == "From PDF"
         assert body["user_id"] == registered_user["id"]
         assert body["content"] == "\n".join(PDF_LINES)
+        assert skill_names(body) >= {"Python", "FastAPI", "PostgreSQL", "Docker", "Git"}
 
         listed = client.get("/cvs", headers=auth_headers).json()
         assert [item["id"] for item in listed] == [body["id"]]

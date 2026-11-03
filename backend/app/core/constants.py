@@ -14,14 +14,37 @@ POSTGRES_INTEGER_MAX = 2_147_483_647
 # ---------- Skill extractor: spaCy ----------
 
 SPACY_MODEL_NAME = "en_core_web_sm"
-# tok2vec and tagger produce tags and attribute_ruler maps them to the POS values checked for "Go"
 SPACY_EXCLUDED_COMPONENTS = ["parser", "lemmatizer", "ner"]
 # Without this rule "C#/.NET" and "C++/Java" stay single tokens and never match the dictionary
 SKILL_TOKEN_INFIX = r"[/#]"
+# PDF text uses this hyphen in names like scikit-learn, which then do not match the dictionary
+NON_BREAKING_HYPHEN = "‑"
 # Terms this short are ordinary text in other letter cases ("go", "ai"), so their case must match
 CASE_SENSITIVE_MAX_LENGTH = 2
-GO_TERM = "Go"
-GO_VERB_POS = ("VERB", "AUX")
+# These terms are also ordinary English words ("the rest of the team", "react quickly"). A false skill
+# undermines the extractor more than a missed one, so they count only in the spelling of the dictionary
+CASE_SENSITIVE_TERMS = {
+    "REST",
+    "SOLID",
+    "React",
+    "Spring",
+    "Rust",
+    "Swift",
+    "Spark",
+    "Unity",
+    "Chef",
+    "Puppet",
+    "Jest",
+    "Helm",
+    "Bootstrap",
+    "Electron",
+    "Eclipse",
+    "Flask",
+    "Mocha",
+    "Dart",
+    "Ruby",
+    "Assembly",
+}
 
 # ---------- Skill extractor: lines and sections ----------
 
@@ -69,7 +92,7 @@ OFFER_SECTION_KEYWORDS = {
         "zadania",
         "zakres obowiązków"
     ],
-    "about": ["about us", "about the project", "about the company", "project", "o nas", "o projekcie", "o firmie"],
+    "about": ["about us", "about the job", "about the project", "about the company", "o nas", "o projekcie", "o firmie"],
     "benefits": ["benefits", "we offer", "perks", "oferujemy", "benefity"],
 }
 SECTION_KEYWORDS = {"cv": CV_SECTION_KEYWORDS, "offer": OFFER_SECTION_KEYWORDS}

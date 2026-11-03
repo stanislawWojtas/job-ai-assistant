@@ -5,20 +5,20 @@ from typing import Literal, NamedTuple
 import spacy
 from spacy.language import Language
 from spacy.matcher import PhraseMatcher
-from spacy.tokens import Doc, Span
+from spacy.tokens import Doc
 from spacy.util import compile_infix_regex, filter_spans
 
 from app.core.constants import (
     BULLET_CHARS,
     CASE_SENSITIVE_MAX_LENGTH,
+    CASE_SENSITIVE_TERMS,
     CV_SECTION_WEIGHTS,
     DEFAULT_SECTION,
-    GO_TERM,
-    GO_VERB_POS,
     INFERRED_SKILL_FACTOR,
     MAX_EVIDENCE_PER_SKILL,
     MAX_HEADING_WORDS,
     MAX_SNIPPET_LENGTH,
+    NON_BREAKING_HYPHEN,
     OFFER_OPTIONAL_PHRASES,
     OFFER_OPTIONAL_WEIGHT,
     OFFER_REQUIRED_PHRASES,
@@ -57,6 +57,7 @@ def extract_skills(text: str, kind: Literal["cv", "offer"], skills: list[Skill])
     Finds dictionary skills written explicitly in the text. It never guesses from interpretation;
     the only addition is the implies relation of the dictionary, used for CVs only.
     """
+    text = text.replace(NON_BREAKING_HYPHEN, "-")
     nlp = load_nlp()
     matchers = _build_matchers(nlp, skills)
     lines = _split_into_lines(text, kind)
@@ -114,19 +115,19 @@ def _build_matchers(nlp: Language, skills: list[Skill]) -> list[PhraseMatcher]:
     exact_case = PhraseMatcher(nlp.vocab, attr="ORTH")
     for skill in skills:
         terms = [skill.name, *skill.aliases]
-        any_case.add(skill.name, [nlp.make_doc(term) for term in terms if len(term) > CASE_SENSITIVE_MAX_LENGTH])
-        exact_case.add(skill.name, [nlp.make_doc(term) for term in terms if len(term) <= CASE_SENSITIVE_MAX_LENGTH])
+        any_case.add(skill.name, [nlp.make_doc(term) for term in terms if not _is_case_sensitive(term)])
+        exact_case.add(skill.name, [nlp.make_doc(term) for term in terms if _is_case_sensitive(term)])
     return [any_case, exact_case]
+
+
+def _is_case_sensitive(term: str) -> bool:
+    return len(term) <= CASE_SENSITIVE_MAX_LENGTH or term in CASE_SENSITIVE_TERMS
 
 
 def _match_skill_names(doc: Doc, matchers: list[PhraseMatcher]) -> list[str]:
     spans = [span for matcher in matchers for span in matcher(doc, as_spans=True)]
     # dict.fromkeys keeps the text order and gives one piece of evidence per skill in a line
-    return list(dict.fromkeys(span.label_ for span in filter_spans(spans) if not _is_go_verb(span)))
-
-
-def _is_go_verb(span: Span) -> bool:
-    return span.text == GO_TERM and span[0].pos_ in GO_VERB_POS
+    return list(dict.fromkeys(span.label_ for span in filter_spans(spans)))
 
 
 def _line_weight(line: TextLine, kind: Literal["cv", "offer"]) -> float:

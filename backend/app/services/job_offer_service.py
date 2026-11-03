@@ -7,6 +7,7 @@ from app.repositories.job_offer_repository import JobOfferRepository
 from app.repositories.skill_repository import SkillRepository
 from app.schemas.job_offer import JobOfferCreate, JobOfferUpdate
 from app.services.skill_extractor import extract_skills
+from app.services.text_embedder import embed_text
 
 
 class JobOfferNotFound(Exception):
@@ -25,6 +26,7 @@ class JobOfferService:
             company=payload.company,
             description=payload.description,
             user_id=user_id,
+            embedding=embed_text(payload.description),
             extracted_skills=self._extract_skills(payload.description)
         )
         self.job_offers.add(job_offer)
@@ -47,8 +49,7 @@ class JobOfferService:
 
         if "description" in changes and changes["description"] != job_offer.description:
             # Derived data no longer matches the text.
-            # TODO: recompute the embedding here once the embedding module exists
-            job_offer.embedding = None
+            job_offer.embedding = embed_text(changes["description"])
             job_offer.extracted_skills = self._extract_skills(changes["description"])
 
         for field, value in changes.items():

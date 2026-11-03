@@ -18,8 +18,10 @@ dependencies = [
     "pydantic-settings>=2.16.1",
     "pyjwt>=2.15.1",
     "python-multipart>=0.0.32",
+    "sentence-transformers>=6.2.0",
     "spacy>=3.8.18",
     "sqlalchemy>=2.1.1",
+    "torch>=2.15.0",
     "uvicorn>=0.54.0",
 ]
 
@@ -34,3 +36,10 @@ testpaths = ["tests"]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+torch = { index = "pytorch-cpu" }
+
+# The default torch from PyPI pulls in several GB of CUDA libraries, which the backend never uses
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

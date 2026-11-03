@@ -5,6 +5,11 @@ from pathlib import Path
 # so change it here only. Changing it also requires a migration for the existing Vector columns.
 EMBEDDING_DIM = 384
 
+# backend/Dockerfile downloads this model into the image, so a new name must be changed there too
+EMBEDDING_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+# The model reads 128 tokens at most and silently cuts the rest, so documents are encoded in chunks of this size
+EMBEDDING_CHUNK_MAX_WORDS = 80
+
 # Single source of truth for the skill dictionary, loaded into the skills table by app.services.skill_seed
 SKILLS_SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "skills.json"
 

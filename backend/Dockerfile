@@ -13,6 +13,9 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen --no-dev --no-install-project
 
+# Keeps the first request from downloading the model. The name must match EMBEDDING_MODEL_NAME in app/core/constants.py
+RUN uv run --no-sync python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+
 COPY . .
 
 EXPOSE 8000

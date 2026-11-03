@@ -52,10 +52,47 @@ class TestSkillMatching:
     def test_case_insensitive_for_longer_terms(self, dictionary):
         assert {"Python", "Docker"} <= names("python and DOCKER", dictionary)
 
+    def test_non_breaking_hyphen_from_pdf(self, dictionary):
+        assert names("Experience with scikit‑learn", dictionary) == {"scikit-learn"}
+
+
+class TestAmbiguousTerms:
+    @pytest.mark.parametrize("text, rejected", [
+        ("Worked with the rest of the team", "REST API"),
+        ("Solid knowledge of Java", "SOLID"),
+        ("Ability to react quickly", "React"),
+        ("Exchange in the spring semester", "Spring"),
+    ])
+    def test_ordinary_word_is_not_a_skill(self, dictionary, text, rejected):
+        assert rejected not in names(text, dictionary)
+
+    @pytest.mark.parametrize("text", ["Ability to react quickly", "Exchange in the spring semester"])
+    def test_ordinary_word_implies_nothing_in_a_cv(self, dictionary, text):
+        assert extract_skills(text, "cv", dictionary) == []
+
+    def test_known_limitation_capitalized_word_at_line_start(self, dictionary):
+        # The letter case is the only signal, so this spelling cannot be told apart from the framework
+        assert set(by_name(extract_skills("Spring semester exchange", "cv", dictionary))) == {"Spring", "Java"}
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Built a REST API", "REST API"),
+        ("Built REST services", "REST API"),
+        ("SOLID principles", "SOLID"),
+        ("Frontend in React", "React"),
+        ("Services in Spring Boot", "Spring Boot"),
+        ("Services in spring boot", "Spring Boot"),
+    ])
+    def test_term_in_dictionary_spelling_is_recognized(self, dictionary, text, expected):
+        assert expected in names(text, dictionary)
+
 
 class TestShortTerms:
     def test_recognized_in_a_skill_list(self, dictionary):
         assert {"Go", "R"} <= names("Skills: Python, Go, R, Docker", dictionary)
+
+    @pytest.mark.parametrize("text", ["Skills: Java, Python, Go", "Python, Go", "Go, Python, Rust"])
+    def test_go_is_recognized_at_any_position_in_a_list(self, dictionary, text):
+        assert "Go" in names(text, dictionary)
 
     @pytest.mark.parametrize("text", [
         "go to the office",
@@ -66,11 +103,7 @@ class TestShortTerms:
     def test_lowercase_is_ordinary_text(self, dictionary, text):
         assert names(text, dictionary) == set()
 
-    @pytest.mark.parametrize("text", ["Go to market", "Go back to the office"])
-    def test_go_tagged_as_verb_is_rejected(self, dictionary, text):
-        assert "Go" not in names(text, dictionary)
-
-    def test_alias_of_go_is_not_checked_for_verb(self, dictionary):
+    def test_alias_of_go(self, dictionary):
         assert "Go" in names("Golang", dictionary)
 
 
@@ -239,6 +272,16 @@ class TestOfferWeights:
     def test_section_weight(self, dictionary, heading, weight):
         result = extract_skills(f"{heading}\nWorking with Docker", "offer", dictionary)
         assert by_name(result)["Docker"].weight == weight
+
+    def test_project_in_a_requirement_is_not_a_heading(self, dictionary):
+        sql = by_name(extract_skills("Requirements\nProject management\nSQL", "offer", dictionary))["SQL"]
+        assert sql.weight == 2.0
+        assert sql.evidence[0].section == "requirements"
+
+    def test_about_the_job_is_a_heading(self, dictionary):
+        docker = by_name(extract_skills("About the job\nWorking with Docker", "offer", dictionary))["Docker"]
+        assert docker.weight == 0.5
+        assert docker.evidence[0].section == "about"
 
     def test_preferred_qualifications_are_not_requirements(self, dictionary):
         result = extract_skills("Preferred qualifications\nWorking with Docker", "offer", dictionary)

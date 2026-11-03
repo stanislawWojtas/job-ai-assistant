@@ -4,8 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.models.cv import CVDocument
 from app.repositories.cv_repository import CVRepository
+from app.repositories.skill_repository import SkillRepository
 from app.schemas.cv import CVDocumentCreate, CVDocumentUpdate
 from app.services.pdf_text_extractor import extract_text_from_pdf
+from app.services.skill_extractor import extract_skills
 
 
 class CVNotFound(Exception):
@@ -13,9 +15,10 @@ class CVNotFound(Exception):
 
 
 class CVService:
-    def __init__(self, db: Session, cvs: CVRepository):
+    def __init__(self, db: Session, cvs: CVRepository, skills: SkillRepository):
         self.db = db
         self.cvs = cvs
+        self.skills = skills
 
     def create_cv(self, user_id: uuid.UUID, payload: CVDocumentCreate) -> CVDocument:
         return self._create(user_id, payload.name, payload.content)
@@ -41,9 +44,9 @@ class CVService:
 
         if "content" in changes and changes["content"] != cv.content:
             # Derived data no longer matches the text.
-            # TODO: recompute embedding and extracted skills here once the NLP module exists
+            # TODO: recompute the embedding here once the embedding module exists
             cv.embedding = None
-            cv.extracted_skills = None
+            cv.extracted_skills = self._extract_skills(changes["content"])
 
         for field, value in changes.items():
             setattr(cv, field, value)
@@ -58,8 +61,17 @@ class CVService:
         self.db.commit()
 
     def _create(self, user_id: uuid.UUID, name: str, content: str) -> CVDocument:
-        cv = CVDocument(name=name, content=content, user_id=user_id)
+        cv = CVDocument(
+            name=name,
+            content=content,
+            user_id=user_id,
+            extracted_skills=self._extract_skills(content)
+        )
         self.cvs.add(cv)
         self.db.commit()
         self.db.refresh(cv)
         return cv
+
+    def _extract_skills(self, content: str) -> list[dict]:
+        extracted = extract_skills(content, "cv", self.skills.list_all())
+        return [skill.model_dump() for skill in extracted]

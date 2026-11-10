@@ -60,3 +60,6 @@ Always communicate with the user, explain concepts, and answer questions in Poli
 - Run tests: `uv run pytest` (from `backend/`).
 - Create a migration: `uv run alembic revision --autogenerate -m "name"`.
 - Apply migrations: `uv run alembic upgrade head`.
+
+# Commits
+Do not add Co-Authored-By or Claude-Session in commit lines 

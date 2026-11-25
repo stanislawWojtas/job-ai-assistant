@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -5,6 +7,7 @@ import jwt
 from pwdlib import PasswordHash
 
 from app.core.config import settings
+from app.core.constants import REFRESH_TOKEN_BYTES
 
 password_hash = PasswordHash.recommended()
 
@@ -38,3 +41,12 @@ def decode_access_token(token: str) -> uuid.UUID:
         options={"require": ["exp", "sub"]},
     )
     return uuid.UUID(payload["sub"])
+
+
+def generate_refresh_token() -> str:
+    return secrets.token_urlsafe(REFRESH_TOKEN_BYTES)
+
+
+def hash_refresh_token(token: str) -> str:
+    # A random token has enough entropy, so a fast hash is enough (unlike passwords)
+    return hashlib.sha256(token.encode()).hexdigest()

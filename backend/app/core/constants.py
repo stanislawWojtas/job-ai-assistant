@@ -157,3 +157,21 @@ PHONE_PATTERN = r"\(?\+?\d(?:[ ()-]{0,2}\d){8,14}"
 EMAIL_PLACEHOLDER = "[EMAIL]"
 URL_PLACEHOLDER = "[URL]"
 PHONE_PLACEHOLDER = "[PHONE]"
+
+# ---------- Auth: refresh tokens ----------
+
+REFRESH_TOKEN_COOKIE_NAME = "refresh_token"
+# Path "/" and not "/auth": the frontend may reach the API through a proxy prefix, and a cookie with a
+# narrower path would then never be sent. httpOnly + SameSite=Strict keep it safe on the other endpoints
+REFRESH_TOKEN_COOKIE_PATH = "/"
+REFRESH_TOKEN_BYTES = 32
+
+# ---------- Rate limiting ----------
+
+# Per client IP and email, so guessing one account's password is slowed down, while users behind
+# the same proxy (e.g. the Vite dev server) don't block each other
+LOGIN_RATE_LIMIT = 5
+LOGIN_RATE_WINDOW_SECONDS = 60
+# Per user: every letter is a paid call to the LLM API
+COVER_LETTER_RATE_LIMIT = 10
+COVER_LETTER_RATE_WINDOW_SECONDS = 3600

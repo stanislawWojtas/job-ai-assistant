@@ -6,6 +6,12 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.constants import (
+    COVER_LETTER_RATE_LIMIT,
+    COVER_LETTER_RATE_WINDOW_SECONDS,
+    LOGIN_RATE_LIMIT,
+    LOGIN_RATE_WINDOW_SECONDS,
+)
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
@@ -13,6 +19,7 @@ from app.repositories.cover_letter_repository import CoverLetterRepository
 from app.repositories.cv_repository import CVRepository
 from app.repositories.job_offer_repository import JobOfferRepository
 from app.repositories.match_analysis_repository import MatchAnalysisRepository
+from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.skill_repository import SkillRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.user_skill_repository import UserSkillRepository
@@ -22,6 +29,7 @@ from app.services.cv_service import CVService
 from app.services.job_offer_service import JobOfferService
 from app.services.llm_client import LLMClient
 from app.services.match_analysis_service import MatchAnalysisService
+from app.services.rate_limiter import RateLimiter
 from app.services.skill_service import SkillService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -34,6 +42,10 @@ TokenDep = Annotated[str, Depends(oauth2_scheme)]
 
 def get_user_repository(db: SessionDep) -> UserRepository:
     return UserRepository(db)
+
+
+def get_refresh_token_repository(db: SessionDep) -> RefreshTokenRepository:
+    return RefreshTokenRepository(db)
 
 
 def get_job_offer_repository(db: SessionDep) -> JobOfferRepository:
@@ -61,6 +73,7 @@ def get_cover_letter_repository(db: SessionDep) -> CoverLetterRepository:
 
 
 UserRepositoryDep = Annotated[UserRepository, Depends(get_user_repository)]
+RefreshTokenRepositoryDep = Annotated[RefreshTokenRepository, Depends(get_refresh_token_repository)]
 JobOfferRepositoryDep = Annotated[JobOfferRepository, Depends(get_job_offer_repository)]
 CVRepositoryDep = Annotated[CVRepository, Depends(get_cv_repository)]
 SkillRepositoryDep = Annotated[SkillRepository, Depends(get_skill_repository)]
@@ -79,10 +92,21 @@ def get_llm_client() -> LLMClient:
 LLMClientDep = Annotated[LLMClient, Depends(get_llm_client)]
 
 
+# ---------- Rate limiting ----------
+
+# Module level, so the counters live as long as the process and are shared by all requests
+login_rate_limiter = RateLimiter(LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_SECONDS)
+cover_letter_rate_limiter = RateLimiter(COVER_LETTER_RATE_LIMIT, COVER_LETTER_RATE_WINDOW_SECONDS)
+
+
 # ---------- Services ----------
 
-def get_auth_service(db: SessionDep, users: UserRepositoryDep) -> AuthService:
-    return AuthService(db, users)
+def get_auth_service(
+        db: SessionDep,
+        users: UserRepositoryDep,
+        refresh_tokens: RefreshTokenRepositoryDep
+) -> AuthService:
+    return AuthService(db, users, refresh_tokens)
 
 
 def get_job_offer_service(

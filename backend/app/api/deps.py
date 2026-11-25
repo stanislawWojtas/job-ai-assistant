@@ -5,9 +5,11 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
+from app.repositories.cover_letter_repository import CoverLetterRepository
 from app.repositories.cv_repository import CVRepository
 from app.repositories.job_offer_repository import JobOfferRepository
 from app.repositories.match_analysis_repository import MatchAnalysisRepository
@@ -15,8 +17,10 @@ from app.repositories.skill_repository import SkillRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.user_skill_repository import UserSkillRepository
 from app.services.auth_service import AuthService
+from app.services.cover_letter_service import CoverLetterService
 from app.services.cv_service import CVService
 from app.services.job_offer_service import JobOfferService
+from app.services.llm_client import LLMClient
 from app.services.match_analysis_service import MatchAnalysisService
 from app.services.skill_service import SkillService
 
@@ -52,12 +56,27 @@ def get_match_analysis_repository(db: SessionDep) -> MatchAnalysisRepository:
     return MatchAnalysisRepository(db)
 
 
+def get_cover_letter_repository(db: SessionDep) -> CoverLetterRepository:
+    return CoverLetterRepository(db)
+
+
 UserRepositoryDep = Annotated[UserRepository, Depends(get_user_repository)]
 JobOfferRepositoryDep = Annotated[JobOfferRepository, Depends(get_job_offer_repository)]
 CVRepositoryDep = Annotated[CVRepository, Depends(get_cv_repository)]
 SkillRepositoryDep = Annotated[SkillRepository, Depends(get_skill_repository)]
 UserSkillRepositoryDep = Annotated[UserSkillRepository, Depends(get_user_skill_repository)]
 MatchAnalysisRepositoryDep = Annotated[MatchAnalysisRepository, Depends(get_match_analysis_repository)]
+CoverLetterRepositoryDep = Annotated[CoverLetterRepository, Depends(get_cover_letter_repository)]
+
+
+# ---------- External clients ----------
+
+def get_llm_client() -> LLMClient:
+    # A separate dependency, so tests override it with a fake and never call the real API
+    return LLMClient(settings.OPENAI_API_KEY)
+
+
+LLMClientDep = Annotated[LLMClient, Depends(get_llm_client)]
 
 
 # ---------- Services ----------
@@ -96,11 +115,22 @@ def get_match_analysis_service(
     return MatchAnalysisService(db, analyses, cvs, job_offers, user_skills)
 
 
+def get_cover_letter_service(
+        db: SessionDep,
+        cover_letters: CoverLetterRepositoryDep,
+        analyses: MatchAnalysisRepositoryDep,
+        skills: SkillRepositoryDep,
+        llm: LLMClientDep
+) -> CoverLetterService:
+    return CoverLetterService(db, cover_letters, analyses, skills, llm)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 JobOfferServiceDep = Annotated[JobOfferService, Depends(get_job_offer_service)]
 CVServiceDep = Annotated[CVService, Depends(get_cv_service)]
 SkillServiceDep = Annotated[SkillService, Depends(get_skill_service)]
 MatchAnalysisServiceDep = Annotated[MatchAnalysisService, Depends(get_match_analysis_service)]
+CoverLetterServiceDep = Annotated[CoverLetterService, Depends(get_cover_letter_service)]
 
 
 # ---------- Auth ----------

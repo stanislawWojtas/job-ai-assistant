@@ -122,3 +122,13 @@ OFFER_REQUIRED_PHRASES = ["required", "must have", "wymagane", "wymagana", "wyma
 OFFER_REQUIRED_WEIGHT = 2.0
 INFERRED_SKILL_FACTOR = 0.8
 WEIGHT_DECIMALS = 2
+
+# ---------- Match analysis ----------
+
+# Match strength of a required skill confirmed only in the skill profile. Without evidence in the CV
+# it counts less than any skill written in the CV (the weakest CV section weight is 0.6)
+PROFILE_ONLY_MATCH_STRENGTH = 0.5
+# Weight α of the skill score in the final score; the semantic score gets 1 - α. Cosine similarity has
+# no absolute scale and hardly tells technology stacks apart, so it gets the smaller weight
+SKILL_SCORE_WEIGHT = 0.7
+MATCH_METHOD_VERSION = "v1"

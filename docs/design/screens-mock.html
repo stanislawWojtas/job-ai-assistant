@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job AI Assistant screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: clickable mock-up of every screen of the app, approved P5 style
+   IDEA the shipped product itself, inside a browser frame, with a screen index above
+   PICTURE the app frame, full width, opening on the analysis result
+   COLOUR chrome white/ink; app navy #0f1d4a, orange #ea580c, grid #e8ebf5
+   TYPE Inter chrome; Space Grotesk + IBM Plex Mono in the app
+   LAYOUT title, wrapping row of screen links, app frame; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111214,#ececec);--mute:light-dark(#5b5f66,#a3a7ad);--rule:light-dark(#e3e5e8,#2a2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mute);max-width:75ch;margin:0}
+.idx{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.idx a{border:1px solid var(--rule);border-radius:999px;padding:7px 12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.idx a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.idx small{width:100%;color:var(--mute);font-size:13px;margin-top:4px}
+.frame{overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.08);border:1px solid var(--rule);border-radius:8px}
+.bar{background:light-dark(#eef0f3,#22252a);padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--rule)}
+.bar span{background:var(--bg);border-radius:6px;padding:2px 10px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.what{color:var(--mute);font-size:14px;margin:12px 0 0}
+
+/* app */
+.app{--n:#0f1d4a;--nm:#4a5680;--o:#ea580c;--ol:#ffb27a;--g:#e8ebf5;--d:#aab3d6;color-scheme:light;background:#fff;color:var(--n);font:15px/1.5 'Space Grotesk',sans-serif;min-height:620px}
+.app.grid{background-image:linear-gradient(var(--g) 1px,transparent 1px),linear-gradient(90deg,var(--g) 1px,transparent 1px);background-size:24px 24px}
+.app button,.app input,.app textarea,.app select{font:inherit;color:inherit}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:14px clamp(16px,3vw,32px);border-top:4px solid var(--o);background:var(--n);color:#fff}
+.nav b{margin-right:auto;font-size:18px}
+.nav a{color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+.nav a.on{color:var(--ol);font-weight:700;box-shadow:inset 0 -2px var(--ol)}
+.main{padding:26px clamp(16px,3vw,32px) 32px;max-width:1100px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.ph h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.mut{color:var(--nm);font-size:14px}
+.sm{font-size:13px;color:var(--nm)}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--o);white-space:nowrap}
+.btn{display:inline-block;font-weight:700;font-size:14px;padding:10px 16px;border:1px solid var(--o);background:#fff;color:var(--o);text-decoration:none;cursor:pointer;min-height:42px}
+.btn.p{background:var(--o);color:#fff}
+.btn.q{border-color:var(--d);color:var(--n)}
+.btn:focus-visible,.chip:focus-visible,.app input:focus-visible,.app textarea:focus-visible,.app select:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.app input,.app textarea,.app select{width:100%;border:1px solid var(--d);background:#fff;padding:10px 12px;font-size:16px;border-radius:0}
+.app textarea{min-height:180px;resize:vertical;font-size:15px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{text-align:left;font-size:13px;color:var(--nm);font-weight:500;border-bottom:3px solid var(--n);padding:8px 10px 6px 0}
+.t td{padding:12px 10px 12px 0;border-bottom:1px dashed var(--d);vertical-align:top}
+.t td.r,.t th.r{text-align:right}
+.t a{color:var(--n);font-weight:700}
+.scroll{overflow-x:auto}
+.del{color:var(--nm);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--n);background:#fff;padding:6px 10px;font-size:14px;cursor:pointer;display:inline-flex;gap:8px;align-items:baseline}
+.chip.open{background:var(--n);color:#fff}
+.chip.open .mono{color:var(--ol)}
+.evbox{margin-top:12px;border-left:3px solid var(--o);padding:8px 12px;background:#fff;font-size:14px}
+.err{background:#fff1e8;border-left:3px solid var(--o);padding:10px 12px;font-size:14px;margin-bottom:12px}
+.warn{background:var(--n);color:#fff;font-weight:700;padding:10px 12px;font-size:14px;margin:12px 0}
+.card{border-top:3px solid var(--n);background:#fff;padding:12px 14px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.tabs{display:flex;gap:0;margin-top:14px;border-bottom:1px solid var(--n)}
+.tabs button{background:#fff;border:1px solid var(--n);border-bottom:0;padding:8px 16px;font-weight:700;cursor:pointer;margin-right:-1px}
+.tabs button.on{background:var(--n);color:#fff}
+.drop{border:1px dashed var(--n);padding:34px 16px;text-align:center;margin-top:14px}
+.auth{display:grid;place-items:center;min-height:620px;padding:24px 16px}
+.authbox{width:min(400px,100%);border-top:4px solid var(--o);padding:24px;background:#fff;box-shadow:0 0 0 1px var(--d)}
+.authbox h2{margin:0 0 4px;font-size:28px}
+.logo{font-weight:700;font-size:15px;margin-bottom:18px;color:var(--nm)}
+.cat{margin-top:16px}
+.cat h4{margin:0 0 8px;font-size:13px;color:var(--nm);font-weight:500}
+.chip.sel{border-color:var(--o);color:var(--o);font-weight:700}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;background:#fff;border-top:3px solid var(--o);padding:14px}
+.inline label{margin-top:0}
+/* analysis */
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:start}
+.pct{font-weight:700;font-size:clamp(64px,10vw,104px);letter-spacing:-.04em;line-height:.9;color:var(--o)}
+.head h2{margin:0;font-size:30px;line-height:1.1;padding-top:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.sec{border-top:3px solid var(--s,var(--n));background:#fff;padding:10px 12px 4px}
+.sec h4{margin:0;font-size:18px;color:var(--s,var(--n))}
+.hi{--s:var(--nm)}.mi{--s:var(--o)}
+.sk{padding:8px 0;font-size:14px;border-bottom:1px dashed var(--d)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.letter{margin-top:28px;border-top:3px solid var(--o);background:#fff;padding:12px 14px 16px}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline}
+.lh h3{margin:0;font-size:18px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--d);border-top-color:var(--o);border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.states{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.states button{font-size:12px;padding:4px 8px;border:1px dashed var(--d);background:#fff;cursor:pointer}
+.states button.on{border-style:solid;border-color:var(--n);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.older{margin-top:12px;font-size:14px}
+.wide{max-width:none}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:12px;border-top:3px solid var(--n);padding-top:12px}
+.items{max-height:560px;overflow-y:auto;border-top:1px solid var(--d)}
+.item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px dashed var(--d);border-left:3px solid transparent;padding:10px 10px;cursor:pointer}
+.item:hover{background:#f5f6fb}
+.item.on{border-left-color:var(--o);background:#fff7f1}
+.it{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#fff;background:var(--o);padding:1px 6px;white-space:nowrap}
+.badge.none{background:#fff;color:var(--nm);border:1px dashed var(--d)}
+.srt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.srt select{width:auto;padding:6px 8px;font-size:14px}
+.dt{margin:0;font-size:26px;line-height:1.15}
+.paper{background:#fff;border:1px solid var(--d);box-shadow:6px 6px 0 var(--g);padding:clamp(20px,4vw,48px) clamp(18px,5vw,56px);max-width:760px;font-size:15px}
+.paper .nm1{font-size:26px;font-weight:700;letter-spacing:.02em}
+.paper .hd{font-weight:700;font-size:13px;letter-spacing:.06em;border-bottom:1px solid var(--n);padding-bottom:2px;margin:6px 0 6px;text-transform:uppercase}
+.paper .ln{padding:1px 6px;margin:0 -6px}
+.paper .ln.mk{background:#ffe2cc;box-shadow:inset 3px 0 var(--o)}
+.paper .gap{height:12px}
+.posting .pt{font-size:24px;font-weight:700;line-height:1.15}
+.posting .pc{color:var(--nm);margin-bottom:16px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.side{position:static}.items{max-height:260px}}
+.nav b a{color:#fff;box-shadow:none}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:30px 0 10px;border-bottom:3px solid var(--n);padding-bottom:6px}
+.hrow h3{margin:0;font-size:18px}
+.hrow a{color:var(--o);font-weight:700;font-size:14px;text-decoration:none}
+.acards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.acard{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--d);padding:14px;color:var(--n);text-decoration:none}
+.acard:hover,.tcard:hover .thumb{border-color:var(--o)}
+.acard>span:last-child{display:flex;flex-direction:column;gap:2px}
+.apct{font-size:40px;font-weight:700;line-height:1;color:var(--o);letter-spacing:-.03em}
+.htwo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:2px;color:var(--n);text-decoration:none}
+.thumb{display:block;height:200px;overflow:hidden;border:1px solid var(--d);background:#fff;margin-bottom:6px;position:relative}
+.thumb .paper{display:block;transform:scale(.36);transform-origin:top left;width:278%;border:0;box-shadow:none;max-width:none}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:0;padding:0;list-style:none;background:#fff;border:1px solid var(--n);max-height:300px;overflow:auto}
+.combo li{padding:8px 12px;display:flex;flex-direction:column;cursor:pointer;border-bottom:1px dashed var(--d)}
+.combo li:hover{background:#fff7f1}
+.run{display:inline-flex;flex-wrap:wrap}
+.run select{width:auto;max-width:220px;min-height:42px;border:1px solid var(--o);font-size:14px}
+@media(max-width:760px){.acards,.htwo,.thumbs{grid-template-columns:minmax(0,1fr)}.two,.cols,.head,.inline{grid-template-columns:minmax(0,1fr)}.t .hide{display:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Job AI Assistant: all screens</h1>
+<p class="lead">Clickable mock-up of every view in the approved Blueprint style (navy + orange). Links in the menu, lists and buttons move between screens; skill chips highlight their evidence; the cover letter has a switch for its three states. Sample data.</p>
+<nav class="idx" id="idx"></nav>
+<div class="frame"><div class="bar"><i></i><i></i><i></i><span id="url"></span></div><div id="app"></div></div>
+<p class="what" id="what"></p>
+</div></div>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=[
+ ["login","Log in","/login","Log in. A wrong password shows the backend's message above the form."],
+ ["register","Register","/register","Register. After success the user is logged in and lands on Analyses."],
+ ["home","Home","/","Home after login: quick analysis on top, recent analyses, CV thumbnails and recent offers, each with a link to the full list."],
+ ["skills","Skill profile","/skills","Skill profile: chosen skills on top, the dictionary below grouped by category, search filters it. Save sends the whole list (PUT /me/skills)."],
+ ["cvs","My CVs","/cvs/:id","My CVs: searchable list on the left, the selected CV rendered as a document on the right. Click a skill chip to highlight its line in the CV. Try the search box."],
+ ["cv-new","Add CV","/cvs/new","Add a CV: name plus pasted text or a PDF upload (max 5 MB)."],
+ ["jobs","Job offers","/jobs/:id","Job offers: searchable and sortable list with the best match per offer, the selected offer as a posting on the right. Click a skill chip to highlight its line."],
+ ["job-new","Add offer","/jobs/new","Add a job offer: title, company (optional), pasted description."],
+ ["analyses","Analyses","/analyses","Analyses: CV and offer are picked with searchable fields (type a few letters), history below. Click the Job offer field to try it."],
+ ["analysis","Analysis result","/analyses/:id","Analysis result on grid paper: score, matched / hints / missing with evidence, cover letter below. Use the state switch on the letter."]
+];
+const cvSkills=[["Python","Experience","Built REST APIs in Python and FastAPI for an internal tool"],["FastAPI","Experience","Built REST APIs in Python and FastAPI for an internal tool"],["PostgreSQL","Projects","Thesis app: PostgreSQL with pgvector, Alembic migrations"],["Docker","Skills","Docker, Git, Linux basics"],["Git","Skills","Docker, Git, Linux basics"],["React","Projects","Frontend in React and TypeScript"],["TypeScript","Projects","Frontend in React and TypeScript"]];
+const jobSkills=[["Python","required","Requirements","Strong Python skills"],["FastAPI","required","Requirements","Experience with FastAPI or Django"],["Docker","required","Requirements","Docker in everyday work"],["SQL","required","Requirements","Good knowledge of SQL"],["Kubernetes","required","Requirements","Experience with Kubernetes"],["Git","nice to have","Nice to have","Git flow, code reviews"],["Redis","nice to have","Nice to have","Caching with Redis"],["AWS","nice to have","Nice to have","AWS or another cloud"]];
+const dict={language:["Python","Java","JavaScript","TypeScript","Go","C#","SQL"],framework:["FastAPI","Django","React","Spring","Angular"],database:["PostgreSQL","MySQL","Redis","MongoDB"],devops:["Docker","Kubernetes","Terraform","GitHub Actions"],cloud:["AWS","Azure","GCP"],tool:["Git","Linux","Jira"]};
+let profile=["Python","SQL","Redis","Linux","Git"];
+const cvList=[["CV backend v2","25 Nov 2026",7,3],["CV backend v1","18 Nov 2026",6,4],["CV fullstack","10 Nov 2026",9,2],["CV data engineering","8 Nov 2026",8,1],["CV Java (old)","2 Nov 2026",5,0],["CV backend EN short","30 Oct 2026",6,1],["CV internship 2025","12 Oct 2026",4,0],["CV DevOps focus","5 Oct 2026",7,2],["CV React only","1 Oct 2026",5,1],["CV backend v0","20 Sep 2026",5,0],["CV for Contoso","15 Sep 2026",8,1],["CV university projects","2 Sep 2026",6,0]].map(([name,date,n,a])=>({name,date,n,a}));
+const jobList=[["Junior Python Backend Developer","Northwind Labs","25 Nov 2026",72],["Junior Fullstack Developer","Contoso Bank","22 Nov 2026",58],["Data Engineer Intern","Fabrikam","20 Nov 2026",34],["Python Developer (FastAPI)","Tailspin Toys","19 Nov 2026",81],["Backend Developer Java","Woodgrove","18 Nov 2026",22],["Junior DevOps Engineer","Litware","16 Nov 2026",47],["Software Engineer Intern","Adventure Works","15 Nov 2026",null],["React Developer","Proseware","14 Nov 2026",40],["Junior Data Analyst","Northwind Labs","12 Nov 2026",null],["Python Backend Intern","Contoso Bank","10 Nov 2026",66],["Cloud Engineer Trainee","Fabrikam","8 Nov 2026",29],["Junior Go Developer","","6 Nov 2026",null],["Fullstack Python + React","Tailspin Toys","4 Nov 2026",63],["QA Automation Junior","Litware","1 Nov 2026",null]].map(([t,c,d,m])=>({t,c,d,m}));
+const cvText="JAN KOWALSKI\nJunior Backend Developer · Kraków · jan.kowalski@example.com\n\nEXPERIENCE\nBackend intern, Acme Software (2025)\nBuilt REST APIs in Python and FastAPI for an internal tool\nWrote unit tests and took part in code reviews\n\nPROJECTS\nThesis app: PostgreSQL with pgvector, Alembic migrations\nFrontend in React and TypeScript\n\nEDUCATION\nAGH University of Krakow, Computer Science (2022 to 2026)\n\nSKILLS\nDocker, Git, Linux basics";
+const jobText="About the role\nYou will build backend services for our logistics platform.\n\nRequirements\nStrong Python skills\nExperience with FastAPI or Django\nDocker in everyday work\nGood knowledge of SQL\nExperience with Kubernetes\n\nNice to have\nGit flow, code reviews\nCaching with Redis\nAWS or another cloud";
+let selCv=0,selJob=0,qCv="",qJob="",sortJob="new";
+const isHead=l=>l.length<40&&(l===l.toUpperCase()&&/[A-Z]/.test(l)||/^(About the role|Requirements|Nice to have|Responsibilities)$/i.test(l));
+const sheet=(txt,mark)=>txt.split('\n').map((l,i)=>!l.trim()?'<div class="gap"></div>':i===0&&l===l.toUpperCase()?`<div class="nm1">${esc(l)}</div>`:isHead(l)?`<div class="hd">${esc(l)}</div>`:`<div class="ln ${mark&&l.includes(mark)?'mk':''}">${esc(l)}</div>`).join('');
+let filter="",tab="paste",letterState="done",openChip=null;
+const navItems=[["home","Home"],["cvs","My CVs"],["jobs","Job offers"],["analyses","Analyses"],["skills","Skill profile"]];
+const section={home:"home",cvs:"cvs","cv-new":"cvs",jobs:"jobs","job-new":"jobs",analyses:"analyses",analysis:"analyses",skills:"skills"};
+const nav=id=>`<div class="nav"><b><a href="#home" style="font-size:18px;font-weight:700">Job AI Assistant</a></b>${navItems.map(([k,l])=>`<a href="#${k}" class="${section[id]===k?'on':''}">${l}</a>`).join('')}<a href="#login">Log out</a></div>`;
+const chips=(arr,withW)=>`<div class="chips">${arr.map((s,i)=>`<button type="button" class="chip ${openChip===i?'open':''}" data-chip="${i}">${esc(s[0])}${withW?` <span class="mono">${esc(s[1])}</span>`:''}</button>`).join('')}</div>${openChip!==null&&arr[openChip]?`<div class="evbox"><b>${esc(arr[openChip][0])}</b> <span class="sm">· ${withW?'offer':'CV'} section: ${esc(withW?arr[openChip][2]:arr[openChip][1])}</span><br>“${esc(withW?arr[openChip][3]:arr[openChip][2])}”</div>`:''}`;
+const quick=()=>`<div class="inline"><div><label for="qc">CV</label><div class="combo" data-src="cv"><input id="qc" value="CV backend v2" autocomplete="off"><ul></ul></div></div><div><label for="qo">Job offer</label><div class="combo" data-src="job"><input id="qo" placeholder="Type to search ${jobList.length} offers" autocomplete="off"><ul></ul></div></div><a class="btn p" href="#analysis">Analyze</a></div><p class="sm" style="margin:6px 0 0">Fastest way: open a job offer and press Analyze there; your newest CV is already selected.</p>`;
+const V={
+login:()=>`<div class="auth"><form class="authbox"><div class="logo">Job AI Assistant</div><h2>Log in</h2><p class="mut" style="margin:0">Match your CV to job offers and draft cover letters.</p><label for="le">Email</label><input id="le" type="email" value="jan.kowalski@example.com"><label for="lp">Password</label><input id="lp" type="password" value="password123"><div class="btns"><a class="btn p" href="#home">Log in</a></div><p class="sm">No account? <a href="#register" style="color:var(--o)">Register</a></p></form></div>`,
+register:()=>`<div class="auth"><form class="authbox"><div class="logo">Job AI Assistant</div><h2>Create account</h2><div class="err">Email already registered</div><label for="re">Email</label><input id="re" type="email" value="jan.kowalski@example.com"><label for="rp">Password</label><input id="rp" type="password" value="password123"><p class="sm" style="margin:4px 0 0">At least 8 characters.</p><div class="btns"><a class="btn p" href="#home">Register</a></div><p class="sm">Already have an account? <a href="#login" style="color:var(--o)">Log in</a></p></form></div>`,
+home:()=>{const an=[["Junior Python Backend Developer","Northwind Labs","CV backend v2","25 Nov 2026",72],["Junior Fullstack Developer","Contoso Bank","CV fullstack","22 Nov 2026",58],["Python Developer (FastAPI)","Tailspin Toys","CV backend v1","19 Nov 2026",81]];
+return `<div class="main wide"><div class="ph"><div><h2>Home</h2><div class="mut">${cvList.length} CVs · ${jobList.length} job offers · 9 analyses · ${profile.length} skills in your profile</div></div></div>
+${quick()}
+<div class="hrow"><h3>Recent analyses</h3><a href="#analyses">All analyses →</a></div>
+<div class="acards">${an.map(a=>`<a class="acard" href="#analysis"><span class="apct">${a[4]}%</span><span><b>${esc(a[0])}</b><span class="sm">${esc(a[1])} · ${esc(a[2])}</span><span class="sm">${esc(a[3])}</span></span></a>`).join('')}</div>
+<div class="htwo"><div><div class="hrow"><h3>Recent CVs</h3><a href="#cvs">All CVs →</a></div><div class="thumbs">${cvList.slice(0,3).map((c,i)=>`<a class="tcard" href="#cvs" data-gocv="${i}"><span class="thumb"><span class="paper">${sheet(cvText,null)}</span></span><b>${esc(c.name)}</b><span class="sm">${esc(c.date)} · ${c.n} skills</span></a>`).join('')}</div></div>
+<div><div class="hrow"><h3>Recent job offers</h3><a href="#jobs">All offers →</a></div><div class="items" style="max-height:none">${jobList.slice(0,5).map((x,i)=>`<a class="item" href="#jobs" data-gojob="${i}" style="text-decoration:none;color:inherit"><span class="it"><b>${esc(x.t)}</b>${x.m==null?'<span class="badge none">not analyzed</span>':`<span class="badge">${x.m}%</span>`}</span><span class="sm">${esc(x.c||'No company')} · ${esc(x.d)}</span></a>`).join('')}</div></div></div></div>`},
+skills:()=>`<div class="main"><div class="ph"><div><h2>Skill profile</h2><div class="mut">Skills here count in every analysis, even if a CV does not mention them.</div></div><button class="btn p" type="button">Save</button></div>
+<div class="card"><div class="sm" style="margin-bottom:8px">Your skills · ${profile.length}</div><div class="chips">${profile.map(s=>`<button type="button" class="chip sel" data-rm="${esc(s)}">${esc(s)} ×</button>`).join('')}</div></div>
+<label for="sq">Search the dictionary</label><input id="sq" placeholder="e.g. Docker" value="${esc(filter)}">
+${Object.entries(dict).map(([c,arr])=>{const a=arr.filter(s=>s.toLowerCase().includes(filter.toLowerCase())&&!profile.includes(s));return a.length?`<div class="cat"><h4>${c}</h4><div class="chips">${a.map(s=>`<button type="button" class="chip" data-add="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div></div>`:''}).join('')}</div>`,
+cvs:()=>{const f=cvList.map((c,i)=>({...c,i})).filter(c=>c.name.toLowerCase().includes(qCv.toLowerCase()));const c=cvList[selCv];
+return `<div class="main wide"><div class="ph"><h2>My CVs</h2><a class="btn p" href="#cv-new">Add CV</a></div><div class="split">
+<aside class="side"><input id="qcv" data-q="cv" placeholder="Search by name" value="${esc(qCv)}" aria-label="Search CVs"><div class="sm" style="margin:8px 0">${f.length} of ${cvList.length} · newest first</div>
+<div class="items">${f.map(x=>`<button type="button" class="item ${x.i===selCv?'on':''}" data-selcv="${x.i}"><b>${esc(x.name)}</b><span class="sm">${esc(x.date)} · ${x.n} skills · ${x.a} ${x.a===1?"analysis":"analyses"}</span></button>`).join('')||'<p class="sm">No CV matches.</p>'}</div></aside>
+<section><div class="ph" style="margin-bottom:12px"><div><h3 class="dt">${esc(c.name)}</h3><div class="mut">Added ${esc(c.date)} · used in ${c.a} ${c.a===1?"analysis":"analyses"}</div></div><div class="btns" style="margin:0"><a class="btn p" href="#analyses">Analyze with an offer</a><button class="btn q" type="button">Edit</button><button class="btn q" type="button">Delete</button></div></div>
+<div class="card" style="margin-bottom:14px"><div class="sm" style="margin-bottom:8px">Detected skills · click to highlight the line in the CV</div>${chips(cvSkills,false)}</div>
+<div class="paper">${sheet(cvText,openChip!==null&&cvSkills[openChip]?cvSkills[openChip][2]:null)}</div></section></div></div>`},
+jobs:()=>{let f=jobList.map((j,i)=>({...j,i})).filter(j=>(j.t+' '+j.c).toLowerCase().includes(qJob.toLowerCase()));if(sortJob==='match')f.sort((a,b)=>(b.m??-1)-(a.m??-1));const j=jobList[selJob];
+return `<div class="main wide"><div class="ph"><h2>Job offers</h2><a class="btn p" href="#job-new">Add offer</a></div><div class="split">
+<aside class="side"><input id="qjob" data-q="job" placeholder="Search title or company" value="${esc(qJob)}" aria-label="Search offers"><div class="srt"><span class="sm">${f.length} of ${jobList.length}</span><select id="sortjob" aria-label="Sort"><option value="new" ${sortJob==='new'?'selected':''}>Newest first</option><option value="match" ${sortJob==='match'?'selected':''}>Best match first</option></select></div>
+<div class="items">${f.map(x=>`<button type="button" class="item ${x.i===selJob?'on':''}" data-seljob="${x.i}"><span class="it"><b>${esc(x.t)}</b>${x.m==null?'<span class="badge none">not analyzed</span>':`<span class="badge">${x.m}%</span>`}</span><span class="sm">${esc(x.c||'No company')} · ${esc(x.d)}</span></button>`).join('')||'<p class="sm">No offer matches.</p>'}</div></aside>
+<section><div class="ph" style="margin-bottom:12px"><div><h3 class="dt">${esc(j.t)}</h3><div class="mut">${esc(j.c||'No company')} · added ${esc(j.d)} · ${j.m==null?'not analyzed yet':`best match <b style="color:var(--o)">${j.m}%</b> (<a href="#analysis" style="color:var(--n)">open analysis</a>)`}</div></div><div class="btns" style="margin:0"><span class="run"><select aria-label="CV to analyze">${cvList.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><a class="btn p" href="#analysis">Analyze</a></span><button class="btn q" type="button">Edit</button><button class="btn q" type="button">Delete</button></div></div>
+<div class="card" style="margin-bottom:14px"><div class="sm" style="margin-bottom:8px">Detected skills · weight from the offer section · click to highlight</div>${chips(jobSkills,true)}</div>
+<div class="paper posting"><div class="pt">${esc(j.t)}</div><div class="pc">${esc(j.c||'')}</div>${sheet(jobText,openChip!==null&&jobSkills[openChip]?jobSkills[openChip][3]:null)}</div></section></div></div>`},
+"cv-new":()=>`<div class="main" style="max-width:760px"><div class="ph"><h2>Add CV</h2></div><label for="cn">Name</label><input id="cn" value="CV backend v3">
+<div class="tabs"><button type="button" data-tab="paste" class="${tab==='paste'?'on':''}">Paste text</button><button type="button" data-tab="pdf" class="${tab==='pdf'?'on':''}">Upload PDF</button></div>
+${tab==='paste'?`<textarea id="ct" aria-label="CV text">JAN KOWALSKI\nJunior Backend Developer\n\nEXPERIENCE\nBuilt REST APIs in Python and FastAPI for an internal tool\n\nSKILLS\nDocker, Git, Linux basics</textarea>`:`<div class="drop"><b>Drop a PDF here</b><br><span class="sm">or click to choose a file · max 5 MB</span></div>`}
+<div class="btns"><a class="btn p" href="#cvs">Save CV</a><a class="btn q" href="#cvs">Cancel</a></div></div>`,
+"job-new":()=>`<div class="main" style="max-width:760px"><div class="ph"><h2>Add job offer</h2></div><label for="jt">Title</label><input id="jt" value="Junior Python Backend Developer"><label for="jc">Company <span class="sm">(optional)</span></label><input id="jc" value="Northwind Labs"><label for="jd">Description</label><textarea id="jd">About the role\nYou will build backend services...\n\nRequirements\nStrong Python skills\nExperience with FastAPI or Django\n\nNice to have\nCaching with Redis</textarea><p class="sm">Paste the full text of the offer, including the requirements section.</p><div class="btns"><a class="btn p" href="#jobs">Save offer</a><a class="btn q" href="#jobs">Cancel</a></div></div>`,
+analyses:()=>`<div class="main"><div class="ph"><h2>Analyses</h2></div>
+${quick()}
+<h3 style="margin:28px 0 6px;font-size:18px">History</h3><div class="scroll"><table class="t"><thead><tr><th>Job offer</th><th class="hide">CV</th><th class="r">Coverage</th><th class="hide">Date</th><th></th></tr></thead><tbody>
+${[["Junior Python Backend Developer","CV backend v2","72%","25 Nov 2026"],["Junior Fullstack Developer","CV fullstack","58%","22 Nov 2026"],["Junior Python Backend Developer","CV backend v1","61%","20 Nov 2026"],["Data Engineer Intern","CV backend v1","34%","20 Nov 2026"]].map(r=>`<tr><td><a href="#analysis">${r[0]}</a></td><td class="hide">${r[1]}</td><td class="r" style="font-weight:700;color:var(--o)">${r[2]}</td><td class="hide" style="white-space:nowrap">${r[3]}</td><td class="r"><button class="del" type="button">Delete</button></td></tr>`).join('')}</tbody></table></div></div>`,
+analysis:()=>{const G=[["ok","Matched","Written in this CV",[["Python","required","CV · Experience: “Built REST APIs in Python and FastAPI”"],["FastAPI","required","CV · Experience: “Built REST APIs in Python and FastAPI”"],["Docker","required","CV · Skills: “Docker, Git, Linux basics”"],["Git","nice to have","CV · Skills: “Docker, Git, Linux basics”"]]],["hi","Hints","You have it, but this CV does not say so",[["SQL","required","Implied by PostgreSQL in your CV"],["Redis","nice to have","From your skill profile"]]],["mi","Missing","Not in your CV or skill profile",[["Kubernetes","required","Offer · Requirements: “Experience with Kubernetes”"],["AWS","nice to have","Offer · Nice to have: “AWS or another cloud”"]]]];
+const letter="Dear Hiring Manager,\n\nI am applying for the Junior Python Backend Developer position at Northwind Labs. In my recent project I built REST APIs in Python and FastAPI, packaged with Docker and versioned in Git...\n\nKind regards,\n[Your name]";
+const L=letterState==='none'?`<p class="mut">No cover letter yet. The letter uses only skills you have; missing skills are never mentioned.</p><div class="btns"><button class="btn p" type="button" data-ls="loading">Generate cover letter</button></div>`
+:letterState==='loading'?`<p><span class="spin"></span>Generating… about 5 seconds.</p><div class="btns"><button class="btn p" type="button" disabled style="opacity:.5">Generate cover letter</button></div>`
+:`<div class="warn">Unsupported skills in the letter: Terraform. Check before sending.</div><textarea aria-label="Cover letter" style="min-height:220px">${esc(letter)}</textarea><p class="sm" style="margin:6px 0 0">Replace [Your name] before sending.</p><div class="btns"><button class="btn p" type="button">Save</button><button class="btn" type="button">Copy</button><button class="btn" type="button" data-ls="loading">Generate again</button><button class="btn q" type="button">Delete</button></div><details class="older"><summary>Older letters (1)</summary><p class="sm">24 Nov 2026 · edited</p></details>`;
+return `<div class="main"><div class="head"><div class="pct">72%</div><div><h2>Junior Python Backend Developer</h2><div class="mut">Northwind Labs · CV “CV backend v2” · 25 Nov 2026</div><div class="mut">Skill coverage 72% · semantic similarity 0.61 · final score 0.69</div></div><button class="del" type="button" style="padding-top:12px">Delete analysis</button></div>
+<div class="cols">${G.map(([k,t,h,it])=>`<div class="sec ${k}"><h4>${t} · ${it.length}</h4><p class="sm" style="margin:2px 0 8px">${h}</p>${it.map(([n,w,e])=>`<div class="sk"><div class="row"><b>${esc(n)}</b><span class="mono">${esc(w)}</span></div><div class="sm">${esc(e)}</div></div>`).join('')}</div>`).join('')}</div>
+<div class="letter"><div class="lh"><h3>Cover letter</h3>${letterState==='done'?'<span class="sm">Generated by gpt-6-luna · not edited</span>':''}</div><div class="states"><span class="sm">Mock-up state:</span>${[["none","No letter"],["loading","Generating"],["done","Generated"]].map(([k,l])=>`<button type="button" data-ls="${k}" class="${letterState===k?'on':''}">${l}</button>`).join('')}</div>${L}</div></div>`}
+};
+const app=document.getElementById('app');
+function show(){const id=(location.hash.slice(1)||'home');const s=S.find(x=>x[0]===id)||S.find(x=>x[0]==='analysis');
+ const isAuth=s[0]==='login'||s[0]==='register';
+ app.innerHTML=`<div class="app ${s[0]==='analysis'?'grid':''}">${isAuth?'':nav(s[0])}${V[s[0]]()}</div>`;
+ document.getElementById('url').textContent='localhost:5173'+s[2];
+ document.getElementById('what').textContent=s[3];
+ document.getElementById('idx').innerHTML=S.map(x=>`<a href="#${x[0]}" class="${x[0]===s[0]?'on':''}">${x[1]}</a>`).join('');
+ for(const [id,set] of [['sq',v=>filter=v],['qcv',v=>qCv=v],['qjob',v=>qJob=v]]){const q=document.getElementById(id);if(q)q.addEventListener('input',e=>{const v=e.target.value;set(v);show();const n=document.getElementById(id);n.focus();n.setSelectionRange(v.length,v.length)})}
+ document.querySelectorAll('.combo').forEach(cb=>{const inp=cb.querySelector('input'),ul=cb.querySelector('ul');
+  const src=cb.dataset.src==='cv'?cvList.map(c=>({l:c.name,s:c.date+' · '+c.n+' skills'})):jobList.map(j=>({l:j.t,s:(j.c||'No company')+' · '+j.d}));
+  const draw=()=>{const q=inp.value.toLowerCase();const f=src.filter(x=>(x.l+' '+x.s).toLowerCase().includes(q)).slice(0,6);ul.innerHTML=f.map(x=>`<li data-v="${esc(x.l)}"><b>${esc(x.l)}</b><span class="sm">${esc(x.s)}</span></li>`).join('')||'<li class="sm">No match</li>';ul.hidden=false};
+  inp.addEventListener('focus',()=>{inp.select();inp.value='';draw()});inp.addEventListener('input',draw);inp.addEventListener('blur',()=>setTimeout(()=>{ul.hidden=true},150));
+  ul.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-v]');if(li){inp.value=li.dataset.v;ul.hidden=true}});ul.hidden=true});
+ const so=document.getElementById('sortjob');if(so)so.addEventListener('change',e=>{sortJob=e.target.value;show()});
+}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-gocv],[data-gojob]');if(g){if(g.dataset.gocv!==undefined)selCv=+g.dataset.gocv;else selJob=+g.dataset.gojob}const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.selcv!==undefined){selCv=+b.dataset.selcv;openChip=null;show()}
+ else if(b.dataset.seljob!==undefined){selJob=+b.dataset.seljob;openChip=null;show()}
+ else if(b.dataset.chip!==undefined){const i=+b.dataset.chip;openChip=openChip===i?null:i;show()}
+ else if(b.dataset.tab){tab=b.dataset.tab;show()}
+ else if(b.dataset.ls){letterState=b.dataset.ls;show();if(letterState==='loading'&&!b.closest('.states')){setTimeout(()=>{letterState='done';show()},1800)}}
+ else if(b.dataset.add){profile=[...profile,b.dataset.add];show()}
+ else if(b.dataset.rm){profile=profile.filter(s=>s!==b.dataset.rm);show()}
+});
+window.addEventListener('hashchange',()=>{openChip=null;show()});
+show();
+}
+</script>
+</body>
+</html>

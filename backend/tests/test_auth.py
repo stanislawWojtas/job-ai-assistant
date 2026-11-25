@@ -8,7 +8,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.core.config import settings
+from app.core.constants import LOGIN_RATE_LIMIT, REFRESH_TOKEN_COOKIE_NAME
 from app.main import app
+from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from tests.conftest import TEST_PASSWORD
 
@@ -19,6 +21,15 @@ def make_token(payload: dict, key: str = settings.JWT_SECRET_KEY, algorithm: str
 
 def bearer(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
+
+
+def login(client: TestClient, user: dict, password: str | None = None):
+    return client.post("/auth/login", data={"username": user["email"], "password": password or user["password"]})
+
+
+def refresh_tokens_of(db, user: dict) -> list[RefreshToken]:
+    db.expire_all()
+    return list(db.scalars(select(RefreshToken).where(RefreshToken.user_id == uuid.UUID(user["id"]))))
 
 
 # ---------- Registration ----------
@@ -159,6 +170,127 @@ class TestLogin:
     @pytest.mark.parametrize("data", [{}, {"username": "pytest_x@example.com"}, {"password": TEST_PASSWORD}])
     def test_missing_fields(self, client, data):
         assert client.post("/auth/login", data=data).status_code == 422
+
+
+class TestLoginRateLimit:
+    def test_too_many_attempts_return_429(self, client, registered_user):
+        for _ in range(LOGIN_RATE_LIMIT):
+            assert login(client, registered_user, password="wrongpass123").status_code == 401
+
+        # Blocked even with the right password, otherwise guessing could go on
+        assert login(client, registered_user).status_code == 429
+
+    def test_limit_is_per_email(self, client, registered_user, make_email):
+        for _ in range(LOGIN_RATE_LIMIT):
+            login(client, registered_user, password="wrongpass123")
+
+        other = {"email": make_email(), "password": TEST_PASSWORD}
+        client.post("/auth/register", json=other)
+        assert login(client, other).status_code == 200
+
+    def test_email_case_does_not_bypass_the_limit(self, client, registered_user):
+        for _ in range(LOGIN_RATE_LIMIT):
+            login(client, registered_user, password="wrongpass123")
+
+        upper = {**registered_user, "email": registered_user["email"].upper()}
+        assert login(client, upper).status_code == 429
+
+
+# ---------- Refresh tokens ----------
+
+class TestRefresh:
+    def test_login_sets_http_only_cookie(self, client, db, registered_user):
+        response = login(client, registered_user)
+
+        cookie = response.headers["set-cookie"]
+        assert cookie.startswith(f"{REFRESH_TOKEN_COOKIE_NAME}=")
+        assert "HttpOnly" in cookie
+        assert "SameSite=strict" in cookie
+        assert "Path=/" in cookie
+        assert REFRESH_TOKEN_COOKIE_NAME not in response.json()
+        # Only the hash is stored
+        stored = refresh_tokens_of(db, registered_user)
+        assert len(stored) == 1
+        assert stored[0].token_hash != client.cookies[REFRESH_TOKEN_COOKIE_NAME]
+
+    def test_refresh_returns_new_access_token(self, client, registered_user):
+        login(client, registered_user)
+
+        response = client.post("/auth/refresh")
+        assert response.status_code == 200
+        access_token = response.json()["access_token"]
+        assert client.get("/auth/me", headers=bearer(access_token)).json()["id"] == registered_user["id"]
+
+    def test_refresh_rotates_the_token(self, client, db, registered_user):
+        login(client, registered_user)
+        old_token = client.cookies[REFRESH_TOKEN_COOKIE_NAME]
+
+        assert client.post("/auth/refresh").status_code == 200
+        new_token = client.cookies[REFRESH_TOKEN_COOKIE_NAME]
+        assert new_token != old_token
+        assert len(refresh_tokens_of(db, registered_user)) == 1
+
+        # The old token is single use
+        client.cookies.set(REFRESH_TOKEN_COOKIE_NAME, old_token)
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_without_cookie(self, client):
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_unknown_token(self, client):
+        client.cookies.set(REFRESH_TOKEN_COOKIE_NAME, "not-a-real-token")
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_access_token_is_not_a_refresh_token(self, client, registered_user):
+        access_token = login(client, registered_user).json()["access_token"]
+        client.cookies.set(REFRESH_TOKEN_COOKIE_NAME, access_token)
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_expired_token(self, client, db, registered_user):
+        login(client, registered_user)
+        stored = refresh_tokens_of(db, registered_user)[0]
+        stored.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_each_login_gets_its_own_token(self, client, db, registered_user):
+        # Two devices: logging in on the second must not log out the first
+        login(client, registered_user)
+        login(client, registered_user)
+        assert len(refresh_tokens_of(db, registered_user)) == 2
+
+    def test_tokens_of_deleted_user_are_deleted(self, client, db, registered_user):
+        login(client, registered_user)
+        db.delete(db.get(User, uuid.UUID(registered_user["id"])))
+        db.commit()
+
+        assert client.post("/auth/refresh").status_code == 401
+
+
+class TestLogout:
+    def test_logout_revokes_token_and_clears_cookie(self, client, db, registered_user):
+        login(client, registered_user)
+        token = client.cookies[REFRESH_TOKEN_COOKIE_NAME]
+
+        response = client.post("/auth/logout")
+        assert response.status_code == 204
+        assert REFRESH_TOKEN_COOKIE_NAME not in client.cookies
+        assert refresh_tokens_of(db, registered_user) == []
+
+        client.cookies.set(REFRESH_TOKEN_COOKIE_NAME, token)
+        assert client.post("/auth/refresh").status_code == 401
+
+    def test_logout_keeps_other_sessions(self, client, db, registered_user):
+        with TestClient(app) as other_device:
+            login(other_device, registered_user)
+            login(client, registered_user)
+
+            assert client.post("/auth/logout").status_code == 204
+            assert other_device.post("/auth/refresh").status_code == 200
+
+    def test_logout_without_cookie(self, client):
+        assert client.post("/auth/logout").status_code == 204
 
 
 # ---------- Protected endpoints / tokens ----------

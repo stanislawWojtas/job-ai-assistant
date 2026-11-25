@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.api.deps import CoverLetterServiceDep, CurrentUser
+from app.api.deps import CoverLetterServiceDep, CurrentUser, cover_letter_rate_limiter
 from app.schemas.cover_letter import CoverLetterCreate, CoverLetterResponse, CoverLetterUpdate
 from app.services.cover_letter_service import CoverLetterNotFound
 from app.services.llm_client import LLMNotConfigured, LLMRequestFailed
@@ -32,6 +32,11 @@ def generate_cover_letter(
     The LLM writes the letter only from the skills matched by the analysis. unsupported_skills lists
     skills of the letter outside them; the letter is saved anyway, for the user to review and edit.
     """
+    if not cover_letter_rate_limiter.allow(str(current_user.id)):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many cover letters generated. Please try again later"
+        )
     try:
         return cover_letter_service.generate_cover_letter(current_user.id, payload)
     except MatchAnalysisNotFound:

@@ -4,7 +4,7 @@ from collections.abc import Generator
 import pytest
 
 from app.api.deps import get_llm_client
-from app.core.constants import COVER_LETTER_PROMPT_VERSION
+from app.core.constants import COVER_LETTER_PROMPT_VERSION, COVER_LETTER_RATE_LIMIT
 from app.main import app
 from app.models.cv import CVDocument
 from app.models.job_offer import JobOffer
@@ -15,7 +15,10 @@ from tests.test_analyses import (
     CV_CONTENT,
     CV_SKILLS,
     OFFER_DESCRIPTION,
+    OFFER_SKILLS,
     create_analysis,
+    create_cv,
+    create_offer,
     evidence,
     pair,  # fixture: CV and offer of the worked example
     set_profile,
@@ -304,6 +307,26 @@ class TestCoverLetterLLMErrors:
 
         assert generate(client, auth_headers, analysis["id"]).status_code == 503
         assert client.get("/cover-letters", headers=auth_headers).json() == []
+
+
+class TestCoverLetterRateLimit:
+    def test_generating_over_the_limit_returns_429(self, client, auth_headers, analysis, fake_llm):
+        for _ in range(COVER_LETTER_RATE_LIMIT):
+            create_letter(client, auth_headers, analysis["id"])
+
+        assert generate(client, auth_headers, analysis["id"]).status_code == 429
+        assert len(fake_llm.prompts) == COVER_LETTER_RATE_LIMIT
+
+    def test_limit_is_per_user(self, client, db, auth_headers, other_auth_headers, analysis, fake_llm):
+        for _ in range(COVER_LETTER_RATE_LIMIT):
+            create_letter(client, auth_headers, analysis["id"])
+
+        cv_id = create_cv(client, other_auth_headers)
+        offer_id = create_offer(client, other_auth_headers)
+        update_row(db, CVDocument, cv_id, extracted_skills=CV_SKILLS)
+        update_row(db, JobOffer, offer_id, extracted_skills=OFFER_SKILLS)
+        other_analysis = create_analysis(client, other_auth_headers, {"cv_id": cv_id, "offer_id": offer_id})
+        assert generate(client, other_auth_headers, other_analysis["id"]).status_code == 201
 
 
 class TestCoverLetterIsolation:

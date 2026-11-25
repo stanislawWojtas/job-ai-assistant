@@ -9,7 +9,11 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # Short, because a stolen access token can't be revoked; the refresh token renews it
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    # Must be True in production (HTTPS only); False lets the cookie work over plain HTTP in development
+    REFRESH_COOKIE_SECURE: bool = False
 
     # Optional, so the app and the tests start without it; only generating a cover letter needs it
     OPENAI_API_KEY: str | None = None

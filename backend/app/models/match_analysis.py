@@ -27,9 +27,12 @@ class MatchAnalysis(Base):
     # Hybrid score combining the semantic and skill scores
     score_final: Mapped[float] = mapped_column(Float, nullable=False)
 
-    matched_skills: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    # Dumped MatchedSkill items (app.schemas.match_analysis) copied with their evidence, so later edits
+    # of the CV or the offer do not change the analysis
+    matched_skills: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, server_default="[]")
 
-    missing_skills: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    # Dumped MissingSkill items: required skills found neither in the CV nor in the skill profile
+    missing_skills: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, server_default="[]")
 
     # Version of the matching algorithm, needed for evaluation.
     # No unique constraint on (cv_id, offer_id): one pair may have several analyses (method versions).

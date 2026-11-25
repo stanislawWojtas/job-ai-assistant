@@ -132,3 +132,28 @@ PROFILE_ONLY_MATCH_STRENGTH = 0.5
 # no absolute scale and hardly tells technology stacks apart, so it gets the smaller weight
 SKILL_SCORE_WEIGHT = 0.7
 MATCH_METHOD_VERSION = "v1"
+
+# ---------- Cover letter: LLM ----------
+
+# OpenAI's replacement for gpt-4o-mini, which shuts down on 14.01.2027. The model actually used
+# is saved with every letter, so changing it here does not blur the evaluation
+LLM_MODEL = "gpt-6-luna"
+# Low and fixed, so letters for the same analysis differ little between runs
+LLM_TEMPERATURE = 0.2
+# Writing a letter needs no reasoning; reasoning tokens would only add cost and latency
+LLM_REASONING_EFFORT = "none"
+LLM_TIMEOUT_SECONDS = 30
+# Change it whenever the prompt or the response schema changes, so evaluated letters stay comparable
+COVER_LETTER_PROMPT_VERSION = "v1"
+
+# ---------- Cover letter: anonymization ----------
+
+EMAIL_PATTERN = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+# Only explicit links and known profile hosts: a general "domain/path" rule would also remove "Node.js/Express".
+# A link ends at a comma or semicolon, which separate items in contact lines of a CV
+URL_PATTERN = r"(?:https?://|www\.)[^\s,;]+|\b(?:linkedin|github|gitlab)\.com/[^\s,;]*"
+# 9-15 digits with single separators; date ranges such as "2019 - 2021" stay untouched
+PHONE_PATTERN = r"\(?\+?\d(?:[ ()-]{0,2}\d){8,14}"
+EMAIL_PLACEHOLDER = "[EMAIL]"
+URL_PLACEHOLDER = "[URL]"
+PHONE_PLACEHOLDER = "[PHONE]"

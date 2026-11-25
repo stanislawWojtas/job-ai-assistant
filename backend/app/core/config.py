@@ -11,5 +11,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # Optional, so the app and the tests start without it; only generating a cover letter needs it
+    OPENAI_API_KEY: str | None = None
+
 
 settings = Settings()

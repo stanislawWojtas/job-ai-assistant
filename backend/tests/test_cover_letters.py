@@ -252,6 +252,19 @@ class TestCoverLetterCheck:
         assert created["unsupported_skills"] == ["Kubernetes", "Redis"]
         assert client.get(f"/cover-letters/{created['id']}", headers=auth_headers).json() == created
 
+    def test_skill_only_in_offer_title_is_not_reported(self, client, db, auth_headers, pair, fake_llm):
+        # Kubernetes is a missing skill; naming the role is not a claim, but using it elsewhere still is
+        update_row(db, JobOffer, pair["offer_id"], title="Python Developer (Kubernetes)")
+        analysis = create_analysis(client, auth_headers, pair)
+        opening = "I am applying for the Python developer (Kubernetes) role."
+        fake_llm.draft = DRAFT.model_copy(update={"opening": opening})
+
+        created = create_letter(client, auth_headers, analysis["id"])
+        assert created["unsupported_skills"] == []
+
+        edited = edit(client, auth_headers, created["id"], f"{opening}\n\nI also run Kubernetes clusters.")
+        assert edited.json()["unsupported_skills"] == ["Kubernetes"]
+
 
 class TestCoverLetterEdit:
     def test_edit_changes_content_without_llm(self, client, auth_headers, analysis, fake_llm):

@@ -1,3 +1,4 @@
+import re
 import uuid
 
 from sqlalchemy.orm import Session
@@ -56,7 +57,7 @@ class CoverLetterService:
             user_id=user_id,
             match_analysis_id=analysis.id,
             content=content,
-            unsupported_skills=self._unsupported_skills(content, analysis.matched_skills),
+            unsupported_skills=self._unsupported_skills(content, analysis.offer.title, analysis.matched_skills),
             model=result.model,
             prompt_version=COVER_LETTER_PROMPT_VERSION,
             input_tokens=result.input_tokens,
@@ -82,7 +83,11 @@ class CoverLetterService:
         """
         letter = self.get_cover_letter(letter_id, user_id)
         letter.content = payload.content
-        letter.unsupported_skills = self._unsupported_skills(payload.content, letter.match_analysis.matched_skills)
+        letter.unsupported_skills = self._unsupported_skills(
+            payload.content,
+            letter.match_analysis.offer.title,
+            letter.match_analysis.matched_skills
+        )
         self.db.commit()
         self.db.refresh(letter)
         return letter
@@ -92,13 +97,15 @@ class CoverLetterService:
         self.cover_letters.delete(letter)
         self.db.commit()
 
-    def _unsupported_skills(self, content: str, matched_skills: list[dict]) -> list[str]:
+    def _unsupported_skills(self, content: str, offer_title: str, matched_skills: list[dict]) -> list[str]:
         """
-        Skills written in the letter that the analysis did not match. The CV mode drops no line for its section
-        (in the offer mode "benefits" lines get weight 0 and vanish), and implied skills are skipped because
-        the letter does not write them.
+        Skills written in the letter that the analysis did not match. The offer title is removed first: the letter
+        names the role, and a technology in the title ("Python & Angular") is not a claim about the candidate.
+        The CV mode drops no line for its section (in the offer mode "benefits" lines get weight 0 and vanish),
+        and implied skills are skipped because the letter does not write them.
         """
-        extracted = extract_skills(content, "cv", self.skills.list_all())
+        text = re.sub(re.escape(offer_title), "", content, flags=re.IGNORECASE)
+        extracted = extract_skills(text, "cv", self.skills.list_all())
         written = {skill.skill for skill in extracted if not skill.inferred}
         allowed = {skill["skill"] for skill in matched_skills}
         return sorted(written - allowed)

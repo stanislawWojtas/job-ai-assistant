@@ -1,0 +1,51 @@
+import { Link, Navigate, NavLink, Outlet } from 'react-router'
+
+import { useAuth } from '../auth/useAuth'
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home' },
+  { to: '/cvs', label: 'My CVs' },
+  { to: '/jobs', label: 'Job offers' },
+  { to: '/analyses', label: 'Analyses' },
+  { to: '/skills', label: 'Skill profile' },
+]
+
+const NAV_LINK_CLASSES = 'text-[14px] font-medium'
+// An inset shadow, as in the mock-up: a bottom border would make the active link 2px taller
+const ACTIVE_NAV_LINK_CLASSES =
+  'text-[14px] font-bold text-orange-light shadow-[inset_0_-2px_0_var(--color-orange-light)]'
+
+export function AppLayout() {
+  const { isAuthenticated, logout } = useAuth()
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
+  }
+
+  return (
+    <>
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t-4 border-orange bg-navy px-[clamp(16px,3vw,32px)] py-3.5 text-white">
+        <Link to="/" className="mr-auto text-[18px] font-bold">
+          Job AI Assistant
+        </Link>
+        {NAV_ITEMS.map(({ to, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            // Without "end" the Home link would be active on every page
+            end={to === '/'}
+            className={({ isActive }) => (isActive ? ACTIVE_NAV_LINK_CLASSES : NAV_LINK_CLASSES)}
+          >
+            {label}
+          </NavLink>
+        ))}
+        <button type="button" onClick={logout} className={`cursor-pointer ${NAV_LINK_CLASSES}`}>
+          Log out
+        </button>
+      </nav>
+      <main className="max-w-[1100px] px-[clamp(16px,3vw,32px)] pt-6.5 pb-8">
+        <Outlet />
+      </main>
+    </>
+  )
+}

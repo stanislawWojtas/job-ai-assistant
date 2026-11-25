@@ -7,11 +7,11 @@ All screens mock-up: https://claude.ai/artifact/RaPjauFBdfNfcuhTXDpGhm (local co
 ## Decisions
 - UI language: English.
 - Cover letter lives on the analysis result screen (no separate page).
-- Three separate PRs: (1) skeleton + CORS + login/register, (2) CVs, job offers, skill profile, (3) analysis + cover letter.
+- Three separate PRs: (1) skeleton + login/register (no CORS: the Vite proxy keeps the API on the same origin), (2) CVs, job offers, skill profile, (3) analysis + cover letter.
 - Grid background (engineering paper) ONLY on the analysis result screen (`/analyses/:id`). Other screens: plain cool white.
 - Detected skills on CV and job offer detail screens: chips; clicking a chip expands its evidence (section + line). No three-column sections there.
 
-## Colours (Tailwind `theme.extend.colors`)
+## Colours (Tailwind v4 `@theme` in `frontend/src/index.css`)
 | Token | Hex | Use |
 |---|---|---|
 | `navy` | `#0f1d4a` | text, rules, nav bar background, warning bar background |

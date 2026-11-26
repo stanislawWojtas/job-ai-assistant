@@ -61,8 +61,24 @@ export function JobFormPage() {
     }
   }, [id])
 
+  // The form has noValidate: native validation bubbles come in the browser's language, not English
+  function validationError(): string | null {
+    if (title.trim().length < TITLE_MIN_LENGTH) {
+      return `The title must be at least ${TITLE_MIN_LENGTH} characters.`
+    }
+    if (description.trim().length < DESCRIPTION_MIN_LENGTH) {
+      return `The description must be at least ${DESCRIPTION_MIN_LENGTH} characters.`
+    }
+    return null
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = validationError()
+    if (problem !== null) {
+      setError(problem)
+      return
+    }
     setError(null)
     setPending(true)
     // An empty field means "no company": null clears it, while "" would be stored as a name
@@ -109,7 +125,7 @@ export function JobFormPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-[760px]">
+    <form onSubmit={handleSubmit} noValidate className="max-w-[760px]">
       <PageHeader title={pageTitle} />
       {error && <ErrorBox>{error}</ErrorBox>}
       <TextField

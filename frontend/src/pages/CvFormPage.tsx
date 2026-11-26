@@ -22,6 +22,11 @@ const SOURCE_TABS: [CvSource, string][] = [
 const NAME_MAX_LENGTH = 100
 const CONTENT_MIN_LENGTH = 50
 
+// Looks like the secondary Button (.btn in the mock-up); a <span>, because a <button> inside
+// the <label> would not open the file picker
+const FILE_BUTTON_CLASSES =
+  'inline-block min-h-[42px] border border-orange bg-paper px-4 py-2.5 text-[14px] font-bold text-orange'
+
 // PATCH changes only the fields it receives; new content makes the backend extract skills again
 function changedFields(original: Cv, name: string, content: string): CvUpdate {
   const changes: CvUpdate = {}
@@ -75,8 +80,25 @@ export function CvFormPage() {
     return createCv({ name, content })
   }
 
+  // The form has noValidate: native validation bubbles come in the browser's language, not English
+  function validationError(): string | null {
+    if (name.trim() === '') return 'Enter a name for the CV.'
+    if (!isEdit && source === 'pdf') {
+      return file === null ? 'Choose a PDF file.' : null
+    }
+    if (content.trim().length < CONTENT_MIN_LENGTH) {
+      return `The CV text must be at least ${CONTENT_MIN_LENGTH} characters.`
+    }
+    return null
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = validationError()
+    if (problem !== null) {
+      setError(problem)
+      return
+    }
     setError(null)
     setPending(true)
     try {
@@ -126,7 +148,7 @@ export function CvFormPage() {
   )
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-[760px]">
+    <form onSubmit={handleSubmit} noValidate className="max-w-[760px]">
       <PageHeader title={title} />
       {error && <ErrorBox>{error}</ErrorBox>}
       <TextField
@@ -158,7 +180,10 @@ export function CvFormPage() {
           {source === 'text' ? (
             contentField
           ) : (
-            <label className="mt-3.5 block cursor-pointer border border-dashed border-navy px-4 py-[34px] text-center">
+            // The native file input draws its button and "no file" text in the browser's language,
+            // so it is visually hidden; it stays in the label, which keeps the click and the keyboard
+            // working, and the label shows its focus instead
+            <label className="relative mt-3.5 block cursor-pointer border border-dashed border-navy px-4 py-[34px] text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-orange">
               <b className="block">Choose a PDF file</b>
               <span className="text-[13px] text-navy-muted">PDF with a text layer (not a scan) · max 5 MB</span>
               <input
@@ -166,8 +191,12 @@ export function CvFormPage() {
                 accept="application/pdf"
                 required
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                className="mx-auto mt-3 block text-[14px]"
+                className="sr-only"
               />
+              <span className="mt-3 flex flex-wrap items-center justify-center gap-3">
+                <span className={FILE_BUTTON_CLASSES}>Choose file</span>
+                <span className="text-[14px] wrap-anywhere">{file?.name ?? 'No file selected'}</span>
+              </span>
             </label>
           )}
         </>

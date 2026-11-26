@@ -81,6 +81,10 @@ export function CvDetail({ id, analysisCount, onDeleted }: CvDetailProps) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* Analyses preselects this CV; the offer is picked there */}
+          <ButtonLink to={`/analyses?cv=${cv.id}`} variant="primary">
+            Analyze with an offer
+          </ButtonLink>
           <ButtonLink to={`/cvs/${cv.id}/edit`} variant="quiet">
             Edit
           </ButtonLink>

@@ -8,6 +8,7 @@ import { ErrorBox } from '../components/ErrorBox'
 import { NotFoundMessage } from '../components/NotFoundMessage'
 import { PaperSheet } from '../components/PaperSheet'
 import { SkillChips } from '../components/SkillChips'
+import { useConfirm } from '../confirm/useConfirm'
 import { formatAnalysisCount, formatDate } from '../format'
 
 type CvDetailProps = {
@@ -18,6 +19,7 @@ type CvDetailProps = {
 
 // Right column of the CV screen
 export function CvDetail({ id, analysisCount, onDeleted }: CvDetailProps) {
+  const confirm = useConfirm()
   const [cv, setCv] = useState<Cv | null>(null)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -56,7 +58,12 @@ export function CvDetail({ id, analysisCount, onDeleted }: CvDetailProps) {
 
   const handleDelete = async () => {
     // The backend deletes the analyses of this CV together with it
-    if (!window.confirm(`Delete "${cv.name}"? Analyses based on this CV will be deleted too.`)) {
+    const confirmed = await confirm({
+      title: 'Delete CV?',
+      message: `Delete "${cv.name}"? Analyses based on this CV will be deleted too.`,
+      confirmLabel: 'Delete',
+    })
+    if (!confirmed) {
       return
     }
     setActionError(null)

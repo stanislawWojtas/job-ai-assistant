@@ -9,6 +9,7 @@ import type { Analysis, CvSummary, JobOfferSummary, MatchedSkill, MissingSkill }
 import { ErrorBox } from '../components/ErrorBox'
 import { NotFoundMessage } from '../components/NotFoundMessage'
 import { TextButton } from '../components/TextButton'
+import { useConfirm } from '../confirm/useConfirm'
 import { formatDate, formatPercent, offerWeightLabel, sectionLabel } from '../format'
 import { CoverLetterPanel } from './CoverLetterPanel'
 
@@ -89,6 +90,7 @@ function SkillSection({ title, description, colorClasses, rows }: SkillSectionPr
 
 function AnalysisResult({ id }: { id: string }) {
   const navigate = useNavigate()
+  const confirm = useConfirm()
   const [data, setData] = useState<LoadedAnalysis | null>(null)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -137,7 +139,12 @@ function AnalysisResult({ id }: { id: string }) {
 
   const handleDelete = async () => {
     // The backend deletes the cover letters of this analysis together with it
-    if (!window.confirm('Delete this analysis? Its cover letters will be deleted too.')) {
+    const confirmed = await confirm({
+      title: 'Delete analysis?',
+      message: 'Delete this analysis? Its cover letters will be deleted too.',
+      confirmLabel: 'Delete',
+    })
+    if (!confirmed) {
       return
     }
     setActionError(null)

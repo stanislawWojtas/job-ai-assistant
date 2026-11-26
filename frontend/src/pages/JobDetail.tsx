@@ -10,6 +10,7 @@ import { ErrorBox } from '../components/ErrorBox'
 import { NotFoundMessage } from '../components/NotFoundMessage'
 import { PaperSheet } from '../components/PaperSheet'
 import { SkillChips } from '../components/SkillChips'
+import { useConfirm } from '../confirm/useConfirm'
 import { formatDate, formatPercent } from '../format'
 
 type JobDetailProps = {
@@ -23,6 +24,7 @@ type JobDetailProps = {
 // Right column of the job offer screen
 export function JobDetail({ id, cvs, bestAnalysis, onDeleted }: JobDetailProps) {
   const navigate = useNavigate()
+  const confirm = useConfirm()
   const [job, setJob] = useState<JobOffer | null>(null)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -79,7 +81,12 @@ export function JobDetail({ id, cvs, bestAnalysis, onDeleted }: JobDetailProps) 
 
   const handleDelete = async () => {
     // The backend deletes the analyses of this offer together with it
-    if (!window.confirm(`Delete "${job.title}"? Analyses of this offer will be deleted too.`)) {
+    const confirmed = await confirm({
+      title: 'Delete job offer?',
+      message: `Delete "${job.title}"? Analyses of this offer will be deleted too.`,
+      confirmLabel: 'Delete',
+    })
+    if (!confirmed) {
       return
     }
     setActionError(null)

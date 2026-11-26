@@ -29,6 +29,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* Edge draws its own show-password button; PasswordField has one already */
+  input::-ms-reveal {
+    display: none;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-navy);

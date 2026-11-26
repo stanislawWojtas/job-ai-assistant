@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
+import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
 
 // Same limit as UserCreate in backend/app/schemas/user.py
@@ -59,9 +60,8 @@ export function RegisterPage() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="new-password"
         required
         minLength={PASSWORD_MIN_LENGTH}

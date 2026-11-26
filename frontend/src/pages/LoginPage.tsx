@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
+import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
 
 export function LoginPage() {
@@ -54,9 +55,8 @@ export function LoginPage() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="current-password"
         required
         value={password}

@@ -1,6 +1,7 @@
 import { Link, Navigate, NavLink, Outlet, useMatch } from 'react-router'
 
 import { useAuth } from '../auth/useAuth'
+import { useConfirm } from '../confirm/useConfirm'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
@@ -17,11 +18,23 @@ const ACTIVE_NAV_LINK_CLASSES =
 
 export function AppLayout() {
   const { isAuthenticated, logout } = useAuth()
+  const confirm = useConfirm()
   // Grid paper only on the analysis result (docs/design/style-guide.md); every other screen stays plain white
   const isAnalysisResult = useMatch('/analyses/:id') !== null
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
+  }
+
+  async function handleLogout() {
+    const confirmed = await confirm({
+      title: 'Log out?',
+      message: 'Unsaved changes on this page will be lost.',
+      confirmLabel: 'Log out',
+    })
+    if (confirmed) {
+      await logout()
+    }
   }
 
   return (
@@ -42,7 +55,7 @@ export function AppLayout() {
             {label}
           </NavLink>
         ))}
-        <button type="button" onClick={logout} className={`cursor-pointer ${NAV_LINK_CLASSES}`}>
+        <button type="button" onClick={handleLogout} className={`cursor-pointer ${NAV_LINK_CLASSES}`}>
           Log out
         </button>
       </nav>

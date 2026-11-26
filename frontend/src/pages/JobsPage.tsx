@@ -6,45 +6,19 @@ import { getErrorMessage } from '../api/client'
 import { listCvs } from '../api/cvs'
 import { listJobs } from '../api/jobs'
 import type { AnalysisSummary, CvSummary, JobOfferSummary } from '../api/types'
+import { bestAnalysisByOffer } from '../bestAnalysis'
 import { ButtonLink } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
 import { ListSidebar } from '../components/ListSidebar'
+import { MatchBadge } from '../components/MatchBadge'
 import { PageHeader } from '../components/PageHeader'
-import { formatDate, formatPercent } from '../format'
+import { formatDate } from '../format'
 import { JobDetail } from './JobDetail'
 
 type SortOrder = 'newest' | 'best'
 
 // score_skill is never below 0, so offers without an analysis sort after all analyzed ones
 const NOT_ANALYZED_SCORE = -1
-
-// Best analysis of every offer by score_skill
-function bestAnalysisByOffer(analyses: AnalysisSummary[]): Map<string, AnalysisSummary> {
-  const best = new Map<string, AnalysisSummary>()
-  for (const analysis of analyses) {
-    const current = best.get(analysis.offer_id)
-    // The list is newest first, so on equal scores the newer analysis stays
-    if (current === undefined || analysis.score_skill > current.score_skill) {
-      best.set(analysis.offer_id, analysis)
-    }
-  }
-  return best
-}
-
-function MatchBadge({ analysis }: { analysis: AnalysisSummary | undefined }) {
-  if (analysis === undefined) {
-    return (
-      <span className="border border-dashed border-dash bg-paper px-1.5 py-px font-mono text-[12px] font-medium whitespace-nowrap text-navy-muted">
-        not analyzed
-      </span>
-    )
-  }
-  return (
-    <span className="bg-orange px-1.5 py-px font-mono text-[12px] font-medium whitespace-nowrap text-white">
-      {formatPercent(analysis.score_skill)}
-    </span>
-  )
-}
 
 export function JobsPage() {
   // The route is the only source of the selection; without an id the newest offer is shown

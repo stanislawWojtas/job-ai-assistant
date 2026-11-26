@@ -1,4 +1,4 @@
-import { Link, Navigate, NavLink, Outlet } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useMatch } from 'react-router'
 
 import { useAuth } from '../auth/useAuth'
 
@@ -17,13 +17,16 @@ const ACTIVE_NAV_LINK_CLASSES =
 
 export function AppLayout() {
   const { isAuthenticated, logout } = useAuth()
+  // Grid paper only on the analysis result (docs/design/style-guide.md); every other screen stays plain white
+  const isAnalysisResult = useMatch('/analyses/:id') !== null
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
   }
 
   return (
-    <>
+    // min-h-svh lets the grid reach the bottom of the window on short pages
+    <div className={`min-h-svh ${isAnalysisResult ? 'grid-paper' : ''}`}>
       <nav className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t-4 border-orange bg-navy px-[clamp(16px,3vw,32px)] py-3.5 text-white">
         <Link to="/" className="mr-auto text-[18px] font-bold">
           Job AI Assistant
@@ -46,6 +49,6 @@ export function AppLayout() {
       <main className="max-w-[1100px] px-[clamp(16px,3vw,32px)] pt-6.5 pb-8">
         <Outlet />
       </main>
-    </>
+    </div>
   )
 }

@@ -19,6 +19,10 @@ export function formatPercent(score: number): string {
   return `${Math.round(score * 100)}%`
 }
 
+export function formatCount(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
 export function formatAnalysisCount(count: number): string {
   return `${count} ${count === 1 ? 'analysis' : 'analyses'}`
 }

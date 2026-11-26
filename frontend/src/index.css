@@ -14,6 +14,14 @@
   --font-mono: 'IBM Plex Mono', monospace;
 }
 
+/* Engineering paper of the analysis result screen: 1px grid lines, 24px cells (.app.grid in the mock-up) */
+@utility grid-paper {
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 @layer base {
   body {
     background: var(--color-paper);

@@ -59,6 +59,19 @@ export function getErrorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : NETWORK_ERROR_MESSAGE
 }
 
+// The backend answers 404 both for a missing resource and for another user's one
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404
+}
+
+export function jsonBody(method: string, data: unknown): RequestInit {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }
+}
+
 export async function register(email: string, password: string): Promise<void> {
   await ensureOk(
     await fetch(`${API_PREFIX}/auth/register`, {

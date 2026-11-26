@@ -16,6 +16,14 @@ SKILLS_SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "skills.jso
 # Largest value of the PostgreSQL INTEGER type, used by the skills primary key
 POSTGRES_INTEGER_MAX = 2_147_483_647
 
+# ---------- PDF text extraction ----------
+
+# A gap between two characters larger than this fraction of the font size starts a new word. The gap between
+# words is about 0.25-0.33 of the font size and the gap between letters is close to zero, so a relative
+# threshold works for every font size. pdfplumber's default fixed 3 pt glues words together in PDFs that
+# have no space characters and a small font (about 2.8 pt gap at 10 pt)
+PDF_WORD_GAP_FONT_RATIO = 0.15
+
 # ---------- Skill extractor: spaCy ----------
 
 SPACY_MODEL_NAME = "en_core_web_sm"

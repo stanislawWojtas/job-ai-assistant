@@ -330,6 +330,27 @@ class TestCVUpload:
         assert client.post("/cvs/upload", data={"name": "CV"}, headers=auth_headers).status_code == 422
 
 
+class TestCVUploadWordSpacing:
+    LINES = [
+        "EXPERIENCE",
+        "Built REST API with Docker and Kubernetes",
+        "Wrote automated tests for every new feature",
+    ]
+
+    def test_small_font_words_without_space_characters(self, client, auth_headers):
+        pdf = make_pdf(self.LINES, font_size=10, separate_words=True)
+        body = upload(client, auth_headers, pdf).json()
+        assert body["content"] == "\n".join(self.LINES)
+        assert skill_names(body) >= {"Docker", "Kubernetes"}
+
+    def test_spaced_out_heading_stays_one_word(self, client, auth_headers):
+        body = upload(client, auth_headers, make_pdf(self.LINES, letter_spacing=0.1)).json()
+        assert body["content"] == "\n".join(self.LINES)
+        assert "E X P E R I E N C E" not in body["content"]
+        docker = next(skill for skill in body["extracted_skills"] if skill["skill"] == "Docker")
+        assert docker["evidence"][0]["section"] == "experience"
+
+
 class TestTextNormalization:
     def test_strips_trailing_spaces_and_extra_blank_lines(self):
         raw = "  Jan Kowalski   \n\n\n\nPython   \t\n\n\nSQL\n\n"

@@ -5,7 +5,11 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
+import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
+
+// Same limit as UserCreate in backend/app/schemas/user.py
+const PASSWORD_MIN_LENGTH = 8
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -14,8 +18,24 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  // The form has noValidate: native validation bubbles come in the browser's language, not English.
+  // The email format is checked by the backend
+  function validationError(): string | null {
+    if (email.trim() === '') return 'Enter your email.'
+    // Not trimmed: the backend counts spaces in the password length
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      return `The password must be at least ${PASSWORD_MIN_LENGTH} characters.`
+    }
+    return null
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = validationError()
+    if (problem !== null) {
+      setError(problem)
+      return
+    }
     setError(null)
     setPending(true)
     try {
@@ -29,7 +49,7 @@ export function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <h1 className="mb-1 text-[28px] font-bold">Create account</h1>
       {error && <ErrorBox>{error}</ErrorBox>}
       <TextField
@@ -40,16 +60,15 @@ export function RegisterPage() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="new-password"
         required
-        minLength={8}
+        minLength={PASSWORD_MIN_LENGTH}
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
-      <p className="mt-1 text-[13px] text-navy-muted">At least 8 characters.</p>
+      <p className="mt-1 text-[13px] text-navy-muted">At least {PASSWORD_MIN_LENGTH} characters.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={pending}>
           Register

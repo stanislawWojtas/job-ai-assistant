@@ -23,6 +23,17 @@
 }
 
 @layer base {
+  /* Space for the scrollbar is always reserved, so the nav bar and the centered content do not
+     move sideways between short and long pages */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Edge draws its own show-password button; PasswordField has one already */
+  input::-ms-reveal {
+    display: none;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-navy);

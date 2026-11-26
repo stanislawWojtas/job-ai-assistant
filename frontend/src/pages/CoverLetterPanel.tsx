@@ -6,6 +6,7 @@ import type { CoverLetter } from '../api/types'
 import { Button } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
 import { TextAreaField } from '../components/TextAreaField'
+import { useConfirm } from '../confirm/useConfirm'
 import { formatDate } from '../format'
 
 // How long the Copy button says "Copied"
@@ -22,6 +23,7 @@ function editedLabel(letter: CoverLetter): string {
 
 // Cover letter of one analysis (.letter in the mock-up), below the skill columns
 export function CoverLetterPanel({ analysisId }: { analysisId: string }) {
+  const confirm = useConfirm()
   // Newest first, as the backend lists them; null while loading
   const [letters, setLetters] = useState<CoverLetter[] | null>(null)
   const [currentId, setCurrentId] = useState<string | null>(null)
@@ -61,12 +63,19 @@ export function CoverLetterPanel({ analysisId }: { analysisId: string }) {
   }
 
   // Unsaved edits live only in this component, so replacing the text in the field would lose them
-  function confirmDiscard(): boolean {
-    return !isDirty || window.confirm('Discard your unsaved changes to this letter?')
+  async function confirmDiscard(): Promise<boolean> {
+    return (
+      !isDirty ||
+      confirm({
+        title: 'Discard changes?',
+        message: 'Discard your unsaved changes to this letter?',
+        confirmLabel: 'Discard',
+      })
+    )
   }
 
   async function handleGenerate() {
-    if (!confirmDiscard()) {
+    if (!(await confirmDiscard())) {
       return
     }
     setError(null)
@@ -115,7 +124,15 @@ export function CoverLetterPanel({ analysisId }: { analysisId: string }) {
   }
 
   async function handleDelete() {
-    if (current === undefined || !window.confirm('Delete this cover letter?')) {
+    if (current === undefined) {
+      return
+    }
+    const confirmed = await confirm({
+      title: 'Delete cover letter?',
+      message: 'Delete this cover letter?',
+      confirmLabel: 'Delete',
+    })
+    if (!confirmed) {
       return
     }
     setError(null)
@@ -133,8 +150,8 @@ export function CoverLetterPanel({ analysisId }: { analysisId: string }) {
     }
   }
 
-  function handleShowOther(letter: CoverLetter) {
-    if (confirmDiscard()) {
+  async function handleShowOther(letter: CoverLetter) {
+    if (await confirmDiscard()) {
       show(letter)
     }
   }

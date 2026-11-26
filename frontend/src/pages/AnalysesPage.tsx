@@ -10,6 +10,7 @@ import { ErrorBox } from '../components/ErrorBox'
 import { PageHeader } from '../components/PageHeader'
 import { QuickAnalysis } from '../components/QuickAnalysis'
 import { TextButton } from '../components/TextButton'
+import { useConfirm } from '../confirm/useConfirm'
 import { formatDate, formatPercent } from '../format'
 
 type AnalysesData = {
@@ -27,6 +28,7 @@ export function AnalysesPage() {
   // "?cv=" comes from "Analyze with an offer" on the CV view
   const [searchParams] = useSearchParams()
   const preselectedCvId = searchParams.get('cv')
+  const confirm = useConfirm()
   const [data, setData] = useState<AnalysesData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -47,7 +49,12 @@ export function AnalysesPage() {
 
   async function handleDelete(analysis: AnalysisSummary) {
     // The backend deletes the cover letters of this analysis together with it
-    if (!window.confirm('Delete this analysis? Its cover letters will be deleted too.')) {
+    const confirmed = await confirm({
+      title: 'Delete analysis?',
+      message: 'Delete this analysis? Its cover letters will be deleted too.',
+      confirmLabel: 'Delete',
+    })
+    if (!confirmed) {
       return
     }
     setActionError(null)

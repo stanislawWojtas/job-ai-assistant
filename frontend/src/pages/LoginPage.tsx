@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/Button'
 import { ErrorBox } from '../components/ErrorBox'
+import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
 
 export function LoginPage() {
@@ -14,8 +15,21 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  // The form has noValidate: native validation bubbles come in the browser's language, not English
+  function validationError(): string | null {
+    if (email.trim() === '') return 'Enter your email.'
+    // Not trimmed: spaces are valid password characters
+    if (password === '') return 'Enter your password.'
+    return null
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = validationError()
+    if (problem !== null) {
+      setError(problem)
+      return
+    }
     setError(null)
     setPending(true)
     try {
@@ -29,7 +43,7 @@ export function LoginPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <h1 className="mb-1 text-[28px] font-bold">Log in</h1>
       <p className="mb-3 text-[14px] text-navy-muted">Match your CV to job offers and draft cover letters.</p>
       {error && <ErrorBox>{error}</ErrorBox>}
@@ -41,9 +55,8 @@ export function LoginPage() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="current-password"
         required
         value={password}

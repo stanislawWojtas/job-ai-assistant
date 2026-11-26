@@ -44,6 +44,7 @@ export function ListSidebar({
       <input
         type="search"
         aria-label={searchLabel}
+        autoComplete="off"
         placeholder={searchPlaceholder}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}

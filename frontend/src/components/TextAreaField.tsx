@@ -15,6 +15,7 @@ export function TextAreaField({ label, labelHidden = false, ...textareaProps }: 
       </label>
       <textarea
         id={id}
+        autoComplete="off"
         className="block min-h-[180px] w-full resize-y border border-dash bg-paper px-3 py-2.5 text-[15px]"
         {...textareaProps}
       />

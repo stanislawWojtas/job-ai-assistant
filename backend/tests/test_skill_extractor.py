@@ -62,6 +62,9 @@ class TestAmbiguousTerms:
         ("Solid knowledge of Java", "SOLID"),
         ("Ability to react quickly", "React"),
         ("Exchange in the spring semester", "Spring"),
+        ("I excel at teamwork", "Microsoft Excel"),
+        ("Exploratory Data Analysis (EDA)", "Event-Driven Architecture"),
+        ("Consent under the General Data Protection Regulation", "GDPR"),
     ])
     def test_ordinary_word_is_not_a_skill(self, dictionary, text, rejected):
         assert rejected not in names(text, dictionary)
@@ -81,6 +84,7 @@ class TestAmbiguousTerms:
         ("Frontend in React", "React"),
         ("Services in Spring Boot", "Spring Boot"),
         ("Services in spring boot", "Spring Boot"),
+        ("Reports in Excel", "Microsoft Excel"),
     ])
     def test_term_in_dictionary_spelling_is_recognized(self, dictionary, text, expected):
         assert expected in names(text, dictionary)
@@ -252,6 +256,11 @@ class TestImplies:
         python = by_name(extract_skills(text, "cv", dictionary))["Python"]
         assert python.weight == 0.8
         assert python.evidence[0].section == "experience"
+
+    @pytest.mark.parametrize("source, implied", [("Scrum", "Agile"), ("PostgreSQL", "Relational Databases")])
+    def test_dictionary_implies(self, dictionary, source, implied):
+        result = by_name(extract_skills(f"Experience\nWorked with {source}", "cv", dictionary))
+        assert result[implied].inferred is True
 
     def test_cycle_in_implies_terminates(self):
         cycle = [

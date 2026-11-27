@@ -80,6 +80,7 @@ CASE_SENSITIVE_TERMS = {
     "Yarn",
     "Storybook",
     "Confluent",
+    "Excel",
 }
 
 # ---------- Skill extractor: lines and sections ----------

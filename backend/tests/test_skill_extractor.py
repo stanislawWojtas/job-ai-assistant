@@ -62,6 +62,9 @@ class TestAmbiguousTerms:
         ("Solid knowledge of Java", "SOLID"),
         ("Ability to react quickly", "React"),
         ("Exchange in the spring semester", "Spring"),
+        ("I excel at teamwork", "Microsoft Excel"),
+        ("Exploratory Data Analysis (EDA)", "Event-Driven Architecture"),
+        ("Consent under the General Data Protection Regulation", "GDPR"),
     ])
     def test_ordinary_word_is_not_a_skill(self, dictionary, text, rejected):
         assert rejected not in names(text, dictionary)
@@ -81,6 +84,7 @@ class TestAmbiguousTerms:
         ("Frontend in React", "React"),
         ("Services in Spring Boot", "Spring Boot"),
         ("Services in spring boot", "Spring Boot"),
+        ("Reports in Excel", "Microsoft Excel"),
     ])
     def test_term_in_dictionary_spelling_is_recognized(self, dictionary, text, expected):
         assert expected in names(text, dictionary)
@@ -138,6 +142,12 @@ class TestCVSections:
         assert docker.weight == 0.6
         assert docker.evidence[0].section == "skills"
         assert docker.evidence[0].snippet == "Skills: Python, Docker"
+
+    def test_label_with_content_does_not_change_the_section(self, dictionary):
+        text = "Projects\nTechnologies: Python\nBuilt a service in Docker"
+        result = by_name(extract_skills(text, "cv", dictionary))
+        assert result["Python"].evidence[0].section == "skills"
+        assert result["Docker"].evidence[0].section == "projects"
 
     @pytest.mark.parametrize("line", [
         "Experience, Acme Corp",
@@ -247,6 +257,11 @@ class TestImplies:
         assert python.weight == 0.8
         assert python.evidence[0].section == "experience"
 
+    @pytest.mark.parametrize("source, implied", [("Scrum", "Agile"), ("PostgreSQL", "Relational Databases")])
+    def test_dictionary_implies(self, dictionary, source, implied):
+        result = by_name(extract_skills(f"Experience\nWorked with {source}", "cv", dictionary))
+        assert result[implied].inferred is True
+
     def test_cycle_in_implies_terminates(self):
         cycle = [
             Skill(name="Alphaskill", aliases=[], implies=["Betaskill"]),
@@ -268,6 +283,12 @@ class TestOfferWeights:
         ("Mile widziane", 1.0),
         ("About us", 0.5),
         ("O nas", 0.5),
+        ("Profile & Skills", 2.0),
+        ("Essential Experience And Skills", 2.0),
+        ("Core Technical Foundation (Essential):", 2.0),
+        ("What You'll Bring", 2.0),
+        ("Desirable Experience", 1.0),
+        ("What You'll Do", 1.5),
     ])
     def test_section_weight(self, dictionary, heading, weight):
         result = extract_skills(f"{heading}\nWorking with Docker", "offer", dictionary)
@@ -311,6 +332,10 @@ class TestOfferWeights:
     def test_skill_only_in_benefits_is_skipped(self, dictionary):
         result = extract_skills("Requirements\nPython\nBenefits\nDocker training", "offer", dictionary)
         assert set(by_name(result)) == {"Python"}
+
+    def test_label_with_content_does_not_leave_benefits(self, dictionary):
+        result = extract_skills("Benefits\nReferral Bonus: earn money\nDocker training", "offer", dictionary)
+        assert "Docker" not in by_name(result)
 
     def test_skill_in_benefits_and_requirements_is_kept(self, dictionary):
         result = extract_skills("Requirements\nDocker\nBenefits\nDocker training", "offer", dictionary)

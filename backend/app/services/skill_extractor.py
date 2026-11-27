@@ -87,11 +87,15 @@ def _split_into_lines(text: str, kind: Literal["cv", "offer"]) -> list[TextLine]
         line = raw_line.strip().lstrip(BULLET_CHARS).strip()
         if not line:
             continue
-        # A heading may share its line with content, as in "Skills: Python, Docker"
-        section = _heading_section(line.partition(":")[0], kind) or section
+        label, _, content = line.partition(":")
+        heading = _heading_section(label, kind)
+        # A label with content, as in "Technologies: Python" inside a project or "Portfolio: github.com/..."
+        # among contact details, describes only its own line. Only a heading without content starts a section
+        if heading and not content.strip():
+            section = heading
         # Heading lines are matched too, so a line wrongly taken for a heading ("Docker experience")
-        # changes only the weight and does not lose the skill
-        lines.append(TextLine(section, line))
+        # does not lose the skill
+        lines.append(TextLine(heading or section, line))
     return lines
 
 

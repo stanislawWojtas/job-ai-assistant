@@ -23,6 +23,11 @@ POSTGRES_INTEGER_MAX = 2_147_483_647
 # threshold works for every font size. pdfplumber's default fixed 3 pt glues words together in PDFs that
 # have no space characters and a small font (about 2.8 pt gap at 10 pt)
 PDF_WORD_GAP_FONT_RATIO = 0.15
+# A vertical strip without characters at least this wide (in points) separates two columns. The gap between the
+# columns of a CV is about 30-40 pt, while one-column text has no strip without characters over the whole page height
+PDF_COLUMN_GUTTER_MIN_WIDTH = 20
+# The gap between columns is searched only in this part of the page width, so the margins are not taken for it
+PDF_COLUMN_SEARCH_RANGE = (0.3, 0.7)
 
 # ---------- Skill extractor: spaCy ----------
 
@@ -75,6 +80,7 @@ CASE_SENSITIVE_TERMS = {
     "Yarn",
     "Storybook",
     "Confluent",
+    "Excel",
 }
 
 # ---------- Skill extractor: lines and sections ----------
@@ -102,7 +108,16 @@ CV_SECTION_KEYWORDS = {
 }
 OFFER_SECTION_KEYWORDS = {
     # Goes first because "Preferred qualifications" also contains a keyword of requirements
-    "nice_to_have": ["nice to have", "nice-to-have", "bonus", "preferred", "mile widziane", "dodatkowym atutem"],
+    "nice_to_have": [
+        "nice to have",
+        "nice-to-have",
+        "bonus",
+        "preferred",
+        "desirable",
+        "mile widziane",
+        "dodatkowym atutem"
+    ],
+    # Phrases with an apostrophe use the straight one; a typographic apostrophe (’) does not match them
     "requirements": [
         "requirements",
         "qualifications",
@@ -110,6 +125,10 @@ OFFER_SECTION_KEYWORDS = {
         "must-have",
         "what we expect",
         "you have",
+        "skills",
+        "essential",
+        "what you'll bring",
+        "what you will bring",
         "wymagania",
         "oczekujemy"
     ],
@@ -117,6 +136,7 @@ OFFER_SECTION_KEYWORDS = {
         "responsibilities",
         "your tasks",
         "what you will do",
+        "what you'll do",
         "tech stack",
         "technologies",
         "obowiązki",

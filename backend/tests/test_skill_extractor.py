@@ -139,6 +139,12 @@ class TestCVSections:
         assert docker.evidence[0].section == "skills"
         assert docker.evidence[0].snippet == "Skills: Python, Docker"
 
+    def test_label_with_content_does_not_change_the_section(self, dictionary):
+        text = "Projects\nTechnologies: Python\nBuilt a service in Docker"
+        result = by_name(extract_skills(text, "cv", dictionary))
+        assert result["Python"].evidence[0].section == "skills"
+        assert result["Docker"].evidence[0].section == "projects"
+
     @pytest.mark.parametrize("line", [
         "Experience, Acme Corp",
         "Experience 2019",
@@ -311,6 +317,10 @@ class TestOfferWeights:
     def test_skill_only_in_benefits_is_skipped(self, dictionary):
         result = extract_skills("Requirements\nPython\nBenefits\nDocker training", "offer", dictionary)
         assert set(by_name(result)) == {"Python"}
+
+    def test_label_with_content_does_not_leave_benefits(self, dictionary):
+        result = extract_skills("Benefits\nReferral Bonus: earn money\nDocker training", "offer", dictionary)
+        assert "Docker" not in by_name(result)
 
     def test_skill_in_benefits_and_requirements_is_kept(self, dictionary):
         result = extract_skills("Requirements\nDocker\nBenefits\nDocker training", "offer", dictionary)

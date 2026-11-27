@@ -107,7 +107,16 @@ CV_SECTION_KEYWORDS = {
 }
 OFFER_SECTION_KEYWORDS = {
     # Goes first because "Preferred qualifications" also contains a keyword of requirements
-    "nice_to_have": ["nice to have", "nice-to-have", "bonus", "preferred", "mile widziane", "dodatkowym atutem"],
+    "nice_to_have": [
+        "nice to have",
+        "nice-to-have",
+        "bonus",
+        "preferred",
+        "desirable",
+        "mile widziane",
+        "dodatkowym atutem"
+    ],
+    # Phrases with an apostrophe use the straight one; a typographic apostrophe (’) does not match them
     "requirements": [
         "requirements",
         "qualifications",
@@ -115,6 +124,10 @@ OFFER_SECTION_KEYWORDS = {
         "must-have",
         "what we expect",
         "you have",
+        "skills",
+        "essential",
+        "what you'll bring",
+        "what you will bring",
         "wymagania",
         "oczekujemy"
     ],
@@ -122,6 +135,7 @@ OFFER_SECTION_KEYWORDS = {
         "responsibilities",
         "your tasks",
         "what you will do",
+        "what you'll do",
         "tech stack",
         "technologies",
         "obowiązki",

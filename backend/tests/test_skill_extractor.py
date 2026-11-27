@@ -274,6 +274,12 @@ class TestOfferWeights:
         ("Mile widziane", 1.0),
         ("About us", 0.5),
         ("O nas", 0.5),
+        ("Profile & Skills", 2.0),
+        ("Essential Experience And Skills", 2.0),
+        ("Core Technical Foundation (Essential):", 2.0),
+        ("What You'll Bring", 2.0),
+        ("Desirable Experience", 1.0),
+        ("What You'll Do", 1.5),
     ])
     def test_section_weight(self, dictionary, heading, weight):
         result = extract_skills(f"{heading}\nWorking with Docker", "offer", dictionary)

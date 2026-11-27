@@ -48,7 +48,18 @@ def make_pdf(
         if lines
         else b""
     )
+    return _pdf_document(stream)
 
+
+def make_positioned_pdf(lines: list[tuple[float, float, str]], font_size: float = 12) -> bytes:
+    """
+    Builds a single-page PDF with every line placed at its own (x, y) point, e.g. two columns of a CV.
+    """
+    text_ops = "".join(f"1 0 0 1 {x} {y} Tm ({_escape(text)}) Tj " for x, y, text in lines)
+    return _pdf_document(f"BT /F1 {font_size} Tf {text_ops}ET".encode("latin-1"))
+
+
+def _pdf_document(stream: bytes) -> bytes:
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",

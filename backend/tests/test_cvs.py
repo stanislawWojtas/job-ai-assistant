@@ -8,7 +8,7 @@ from app.models.cv import CVDocument
 from app.models.job_offer import JobOffer
 from app.services.pdf_text_extractor import MAX_PDF_SIZE_BYTES, _normalize
 from app.services.text_embedder import embed_text
-from tests.pdf_factory import make_pdf
+from tests.pdf_factory import make_pdf, make_positioned_pdf
 
 CV_CONTENT = "Jan Kowalski - Python Developer. Skills: Python, FastAPI, PostgreSQL, Docker, Git."
 CV_PAYLOAD = {"name": "Backend CV", "content": CV_CONTENT}
@@ -347,6 +347,20 @@ class TestCVUploadWordSpacing:
         body = upload(client, auth_headers, make_pdf(self.LINES, letter_spacing=0.1)).json()
         assert body["content"] == "\n".join(self.LINES)
         assert "E X P E R I E N C E" not in body["content"]
+        docker = next(skill for skill in body["extracted_skills"] if skill["skill"] == "Docker")
+        assert docker["evidence"][0]["section"] == "experience"
+
+
+class TestCVUploadTwoColumns:
+    # A sidebar on the left and the main column on the right, with lines at the same heights
+    LEFT = ["Contact", "Phone: 123 456 789"]
+    RIGHT = ["Experience", "Built services in Docker"]
+
+    def test_columns_are_read_one_after_another(self, client, auth_headers):
+        lines = [(40, 720 - 14 * row, text) for row, text in enumerate(self.LEFT)]
+        lines += [(300, 720 - 14 * row, text) for row, text in enumerate(self.RIGHT)]
+        body = upload(client, auth_headers, make_positioned_pdf(lines)).json()
+        assert body["content"] == "\n".join(self.LEFT) + "\n\n" + "\n".join(self.RIGHT)
         docker = next(skill for skill in body["extracted_skills"] if skill["skill"] == "Docker")
         assert docker["evidence"][0]["section"] == "experience"
 

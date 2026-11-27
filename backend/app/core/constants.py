@@ -23,6 +23,11 @@ POSTGRES_INTEGER_MAX = 2_147_483_647
 # threshold works for every font size. pdfplumber's default fixed 3 pt glues words together in PDFs that
 # have no space characters and a small font (about 2.8 pt gap at 10 pt)
 PDF_WORD_GAP_FONT_RATIO = 0.15
+# A vertical strip without characters at least this wide (in points) separates two columns. The gap between the
+# columns of a CV is about 30-40 pt, while one-column text has no strip without characters over the whole page height
+PDF_COLUMN_GUTTER_MIN_WIDTH = 20
+# The gap between columns is searched only in this part of the page width, so the margins are not taken for it
+PDF_COLUMN_SEARCH_RANGE = (0.2, 0.8)
 
 # ---------- Skill extractor: spaCy ----------
 

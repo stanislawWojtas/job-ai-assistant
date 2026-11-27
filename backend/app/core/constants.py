@@ -27,7 +27,7 @@ PDF_WORD_GAP_FONT_RATIO = 0.15
 # columns of a CV is about 30-40 pt, while one-column text has no strip without characters over the whole page height
 PDF_COLUMN_GUTTER_MIN_WIDTH = 20
 # The gap between columns is searched only in this part of the page width, so the margins are not taken for it
-PDF_COLUMN_SEARCH_RANGE = (0.2, 0.8)
+PDF_COLUMN_SEARCH_RANGE = (0.3, 0.7)
 
 # ---------- Skill extractor: spaCy ----------
 

@@ -11,7 +11,7 @@ import { NotFoundMessage } from '../components/NotFoundMessage'
 import { PaperSheet } from '../components/PaperSheet'
 import { SkillChips } from '../components/SkillChips'
 import { useConfirm } from '../confirm/useConfirm'
-import { formatDate, formatPercent } from '../format'
+import { formatDate, formatScore } from '../format'
 
 type JobDetailProps = {
   id: string
@@ -112,7 +112,7 @@ export function JobDetail({ id, cvs, bestAnalysis, onDeleted }: JobDetailProps) 
               'not analyzed yet'
             ) : (
               <>
-                best match <b className="text-orange">{formatPercent(bestAnalysis.score_skill)}</b> (
+                best score <b className="text-orange">{formatScore(bestAnalysis.score_final)}</b> (
                 <Link to={`/analyses/${bestAnalysis.id}`} className="text-navy underline">
                   open analysis
                 </Link>

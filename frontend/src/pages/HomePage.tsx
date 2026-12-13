@@ -14,7 +14,7 @@ import { MatchBadge } from '../components/MatchBadge'
 import { PageHeader } from '../components/PageHeader'
 import { PaperSheet } from '../components/PaperSheet'
 import { QuickAnalysis } from '../components/QuickAnalysis'
-import { formatAnalysisCount, formatCount, formatDate, formatPercent } from '../format'
+import { formatAnalysisCount, formatCount, formatDate, formatScore } from '../format'
 
 // Block sizes from docs/design/style-guide.md ("Home screen")
 const RECENT_ANALYSIS_COUNT = 3
@@ -144,7 +144,7 @@ export function HomePage() {
               className="flex items-start gap-3.5 border border-dash bg-paper p-3.5 hover:border-orange"
             >
               <span className="text-[40px] leading-none font-bold tracking-[-0.03em] text-orange">
-                {formatPercent(analysis.score_skill)}
+                {formatScore(analysis.score_final)}
               </span>
               <span className="flex flex-col gap-0.5">
                 <b>{job?.title}</b>

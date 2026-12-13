@@ -11,7 +11,7 @@ import { PageHeader } from '../components/PageHeader'
 import { QuickAnalysis } from '../components/QuickAnalysis'
 import { TextButton } from '../components/TextButton'
 import { useConfirm } from '../confirm/useConfirm'
-import { formatDate, formatPercent } from '../format'
+import { formatDate, formatScore } from '../format'
 
 type AnalysesData = {
   analyses: AnalysisSummary[]
@@ -108,7 +108,7 @@ export function AnalysesPage() {
               <tr>
                 <th className={TH_CLASSES}>Job offer</th>
                 <th className={`${TH_CLASSES} ${NARROW_HIDDEN}`}>CV</th>
-                <th className={`${TH_CLASSES} text-right`}>Coverage</th>
+                <th className={`${TH_CLASSES} text-right`}>Final score</th>
                 <th className={`${TH_CLASSES} ${NARROW_HIDDEN}`}>Date</th>
                 <th className={TH_CLASSES}>
                   <span className="sr-only">Actions</span>
@@ -125,7 +125,7 @@ export function AnalysesPage() {
                   </td>
                   <td className={`${TD_CLASSES} ${NARROW_HIDDEN}`}>{cvNames.get(analysis.cv_id)}</td>
                   <td className={`${TD_CLASSES} text-right font-bold text-orange`}>
-                    {formatPercent(analysis.score_skill)}
+                    {formatScore(analysis.score_final)}
                   </td>
                   <td className={`${TD_CLASSES} whitespace-nowrap ${NARROW_HIDDEN}`}>
                     {formatDate(analysis.created_at)}

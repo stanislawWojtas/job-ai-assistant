@@ -10,13 +10,15 @@ const OFFER_WEIGHT_LABELS: [number, string][] = [
 ]
 const LOWEST_OFFER_WEIGHT_LABEL = 'mentioned'
 
+// The score is relative (for comparing offers), not a share of the offer, so it is not shown as a percentage
+const SCORE_DECIMALS = 2
+
 export function formatDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('en-GB', DATE_FORMAT)
 }
 
-// The main percentage of the app is score_skill: unlike score_final it always lies between 0 and 1
-export function formatPercent(score: number): string {
-  return `${Math.round(score * 100)}%`
+export function formatScore(score: number): string {
+  return score.toFixed(SCORE_DECIMALS)
 }
 
 export function formatCount(count: number, singular: string, plural: string): string {

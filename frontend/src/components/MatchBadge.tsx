@@ -1,5 +1,5 @@
 import type { AnalysisSummary } from '../api/types'
-import { formatPercent } from '../format'
+import { formatScore } from '../format'
 
 // .badge and .badge.none from docs/design/screens-mock.html
 export function MatchBadge({ analysis }: { analysis: AnalysisSummary | undefined }) {
@@ -12,7 +12,7 @@ export function MatchBadge({ analysis }: { analysis: AnalysisSummary | undefined
   }
   return (
     <span className="bg-orange px-1.5 py-px font-mono text-[12px] font-medium whitespace-nowrap text-white">
-      {formatPercent(analysis.score_skill)}
+      {formatScore(analysis.score_final)}
     </span>
   )
 }

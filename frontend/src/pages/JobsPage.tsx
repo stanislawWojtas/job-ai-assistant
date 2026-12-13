@@ -17,7 +17,7 @@ import { JobDetail } from './JobDetail'
 
 type SortOrder = 'newest' | 'best'
 
-// score_skill is never below 0, so offers without an analysis sort after all analyzed ones
+// score_final can be slightly negative (cosine < 0) but never below -0.3, so offers without an analysis still sort after all analyzed ones
 const NOT_ANALYZED_SCORE = -1
 
 export function JobsPage() {
@@ -94,7 +94,7 @@ export function JobsPage() {
 
   const selectedId = id ?? jobs[0].id
   const bestAnalyses = bestAnalysisByOffer(analyses)
-  const bestScore = (job: JobOfferSummary) => bestAnalyses.get(job.id)?.score_skill ?? NOT_ANALYZED_SCORE
+  const bestScore = (job: JobOfferSummary) => bestAnalyses.get(job.id)?.score_final ?? NOT_ANALYZED_SCORE
   const lowerQuery = query.toLowerCase()
   const matching = jobs.filter((job) => `${job.title} ${job.company ?? ''}`.toLowerCase().includes(lowerQuery))
   // The backend lists offers newest first; the sort is stable, so equal scores keep that order

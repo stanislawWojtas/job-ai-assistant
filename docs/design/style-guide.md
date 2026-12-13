@@ -42,13 +42,13 @@ Matched section heading = navy, Hints = navy-muted, Missing = orange.
 ## CV and job offer screens (decided 2026-11-25)
 - Master–detail: left column (300px, sticky) with a search box and the list; right column shows the selected item. Routes `/cvs/:id` and `/jobs/:id`; `/cvs` and `/jobs` select the newest item.
 - Search filters on the client (name for CVs, title + company for offers). No pagination: hundreds of items load fine from one GET.
-- Offers list: sort "Newest first" / "Best match first"; badge with the best `score_skill` of that offer from `GET /analyses` (joined on the client), "not analyzed" otherwise.
+- Offers list: sort "Newest first" / "Best match first"; badge with the best `score_final` of that offer from `GET /analyses` (joined on the client), "not analyzed" otherwise.
 - The selected CV/offer is rendered as a paper sheet from its text: all-caps short lines (CV) or known headings (offer) become section headings. Clicking a skill chip highlights the evidence line in the sheet.
 - The original PDF is not stored by the backend (only extracted text), so showing the PDF itself is future work.
 
 ## Home screen (decided 2026-11-25)
 - Route `/`, start screen after login; the logo and a "Home" nav item lead to it.
-- Counts line (CVs, offers, analyses, profile skills), the quick analysis bar (CV + offer + Analyze), 3 most recent analyses as cards with the big %, 3 most recent CVs as paper thumbnails (the CV sheet scaled down with CSS), 5 most recent offers with match badges. Each block links to its full list.
+- Counts line (CVs, offers, analyses, profile skills), the quick analysis bar (CV + offer + Analyze), 3 most recent analyses as cards with the big final score, 3 most recent CVs as paper thumbnails (the CV sheet scaled down with CSS), 5 most recent offers with match badges. Each block links to its full list.
 - Only existing GET endpoints (`/cvs`, `/jobs`, `/analyses`, `/me/skills`); thumbnails need the CV text, so the 3 recent CVs are fetched with `GET /cvs/{id}`. No statistics or charts.
 
 ## Starting an analysis (decided 2026-11-25)

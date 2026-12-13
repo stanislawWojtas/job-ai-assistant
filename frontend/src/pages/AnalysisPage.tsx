@@ -10,11 +10,8 @@ import { ErrorBox } from '../components/ErrorBox'
 import { NotFoundMessage } from '../components/NotFoundMessage'
 import { TextButton } from '../components/TextButton'
 import { useConfirm } from '../confirm/useConfirm'
-import { formatDate, formatPercent, offerWeightLabel, sectionLabel } from '../format'
+import { formatCount, formatDate, formatScore, offerWeightLabel, sectionLabel } from '../format'
 import { CoverLetterPanel } from './CoverLetterPanel'
-
-// score_semantic and score_final are shown as raw numbers, as in the thesis formulas
-const SCORE_DECIMALS = 2
 
 type LoadedAnalysis = {
   analysis: Analysis
@@ -162,8 +159,11 @@ function AnalysisResult({ id }: { id: string }) {
     <>
       {actionError && <ErrorBox>{actionError}</ErrorBox>}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-7 max-[760px]:grid-cols-[minmax(0,1fr)]">
-        <div className="text-[clamp(64px,10vw,104px)] leading-[0.9] font-bold tracking-[-0.04em] text-orange">
-          {formatPercent(analysis.score_skill)}
+        <div>
+          <div className="text-[clamp(64px,10vw,104px)] leading-[0.9] font-bold tracking-[-0.04em] text-orange">
+            {formatScore(analysis.score_final)}
+          </div>
+          <div className="text-[14px] text-navy-muted">final score</div>
         </div>
         <div>
           <h1 className="pt-2 text-[30px] leading-[1.1] font-bold">
@@ -179,8 +179,14 @@ function AnalysisResult({ id }: { id: string }) {
             ” · {formatDate(analysis.created_at)}
           </div>
           <div className="text-[14px] text-navy-muted">
-            Skill coverage {formatPercent(analysis.score_skill)} · semantic similarity{' '}
-            {analysis.score_semantic.toFixed(SCORE_DECIMALS)} · final score {analysis.score_final.toFixed(SCORE_DECIMALS)}
+            {analysis.matched_skills.length} of{' '}
+            {formatCount(
+              analysis.matched_skills.length + analysis.missing_skills.length,
+              'requirement',
+              'requirements',
+            )}{' '}
+            covered · skill score {formatScore(analysis.score_skill)} · semantic similarity{' '}
+            {formatScore(analysis.score_semantic)}
           </div>
         </div>
         <div className="pt-3">
